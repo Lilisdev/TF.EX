@@ -405,6 +405,8 @@ namespace TF.EX.Patchs.Scene
                 RenderSearchingCounts(ServiceCollections.ResolveMatchmakingService());
             }
 
+            ServerSwitch.Render(__instance);
+
             Monocle.Draw.SpriteBatch.End();
         }
 
@@ -600,36 +602,15 @@ namespace TF.EX.Patchs.Scene
 
                 if (MenuInput.Alt && DateTime.UtcNow >= nextServerPull)
                 {
-                    inputService.DisableAllControllers();
-
-                    nextServerPull = DateTime.UtcNow.AddSeconds(3);
-                    Sounds.ui_altCostumeShift.Play();
-                    __instance.AddLoader("FINDING LOBBIES...");
-
-                    foreach (var lobby in lobbies.ToArray())
-                    {
-                        lobby.RemoveSelf();
-                    }
-
-                    lobbies.Clear();
-
-                    if (lobbyPanel != null)
-                    {
-                        lobbyPanel.RemoveSelf();
-                        lobbyPanel = null;
-                    }
-
-                    matchmakingService.ResetLobbies();
-                    matchmakingService.GetLobbies(OnRetrieveSuccess, () =>
-                    {
-                        __instance.RemoveLoader();
-                        Notification.Create(__instance, "Failed to retrieve lobbies...");
-                        Sounds.ui_invalid.Play();
-                        inputService.EnableAllControllers();
-                    });
+                    RefreshLobbies(__instance);
                     return;
                 }
+            }
 
+            ServerSwitch.Update(__instance);
+
+            if (__instance.State.ToDomainModel() == Domain.Models.MenuState.LobbyBrowser)
+            {
                 if (MenuInput.Alt2)
                 {
                     if (!lobbies.SingleOrDefault(lobby => lobby.Selected))
@@ -703,78 +684,126 @@ namespace TF.EX.Patchs.Scene
                         return;
                     }
 
-                    var roomId = Guid.NewGuid().ToString();
-
-                    var roomUrl = $"{NetplayPreferences.Server}/room/{roomId}";
-
-                    var lobby = matchmakingService.GetOwnLobby();
-                    lobby.GameData.Variants = variantsToggle.ToArray();
-                    CatalogLobbyMods(lobby, variantsToggle);
-                    lobby.Name = NetplayPreferences.Name;
-                    lobby.RoomId = roomId;
-                    lobby.Kind = (Domain.Context.LobbyBuilderContext.IsPrivate ? LobbyKind.Private : LobbyKind.Standard).ToString();
-                    lobby.IsSpectatorHosted = Domain.Context.LobbyBuilderContext.IsPrivate && Domain.Context.LobbyBuilderContext.IsSpectatorHost;
-                    lobby.Players.Add(new Domain.Models.WebSocket.Player
-                    {
-                        Name = NetplayPreferences.Name,
-                        IsHost = true,
-                        CustomVariants = MainMenu.VersusMatchSettings.Variants.CustomVariantTitles(),
-                        UseInstantReplay = NetplayOptions.UseInstantReplay,
-                        HaveModifiedGameFiles = GameFilesIntegrity.IsModified,
-                        Platform = Domain.Utils.Platform.Current
-                    });
-                    AddWiderSetLobbyMod(lobby);
-
-                    __instance.AddLoader("CREATING LOBBY...");
-                    Sounds.ui_click.Play();
-
-                    inputService.DisableAllControllers();
-
-                    Action onSucess = () =>
-                    {
-                        inputService.EnableAllControllers();
-                        inputService.DisableAllControllerExceptLocal();
-                        __instance.RemoveLoader();
-                        Sounds.ui_click.Play();
-                        __instance.State = MainMenu.MenuState.Rollcall;
-                        __instance.BackState = Domain.Models.MenuState.NetplaySelect.ToTFModel();
-                        var roomPeerUrl = $"{roomUrl}?peer={matchmakingService.GetRoomPeerId()}";
-
-                        if (matchmakingService.IsSpectator())
-                        {
-                            netplayManager.SetSpectatorMode(roomPeerUrl, null);
-                        }
-                        else
-                        {
-                            netplayManager.SetRoomAndServerMode(roomPeerUrl, true);
-                        }
-
-                        StateApi.Current.SetSeed(matchmakingService.GetOwnLobby().GameData.Seed);
-
-                        //Apply length
-                        MainMenu.VersusMatchSettings.MatchLength = (MatchSettings.MatchLengths)lobby.GameData.MatchLength;
-
-                        //if (MainMenu.VersusMatchSettings.Variants.ContainsCustomVariant(lobby.GameData.Variants))
-                        //{
-                        //    Sounds.ui_clickSpecial.Play(160, 4);
-                        //    Notification.Create(__instance, $"Be CAREFUL! Custom variants might not work properly", 15, 500);
-                        //}
-                    };
-
-                    Action onFail = () =>
-                    {
-                        Notification.Create(__instance, $"Failed to create lobby", 10, 120);
-                        inputService.EnableAllControllers();
-                        __instance.RemoveLoader();
-                        TowerFall.Sounds.ui_invalid.Play();
-                        __instance.State = Domain.Context.LobbyBuilderContext.IsPrivate
-                            ? Domain.Models.MenuState.PrivateSelect.ToTFModel()
-                            : Domain.Models.MenuState.LobbyBrowser.ToTFModel();
-                    };
-
-                    matchmakingService.CreateLobby(onSucess, onFail);
+                    CreateLobbyOnServer(__instance, variantsToggle);
                 }
             }
+        }
+
+        /// <summary>Publishes the own lobby (its settings already in GetOwnLobby) on the current
+        /// server, then enters its rollcall: the lobby builder's START, and a lobby moved to
+        /// another server while its host is alone in it (ServerSwitch).</summary>
+        internal static void CreateLobbyOnServer(MainMenu __instance, ICollection<string> variantsToggle)
+        {
+            var matchmakingService = ServiceCollections.ResolveMatchmakingService();
+            var netplayManager = ServiceCollections.ResolveNetplayManager();
+            var inputService = ServiceCollections.ResolveInputService();
+
+            var roomId = Guid.NewGuid().ToString();
+
+            var roomUrl = $"{NetplayPreferences.Server}/room/{roomId}";
+
+            var lobby = matchmakingService.GetOwnLobby();
+            lobby.GameData.Variants = variantsToggle.ToArray();
+            CatalogLobbyMods(lobby, variantsToggle);
+            lobby.Name = NetplayPreferences.Name;
+            lobby.RoomId = roomId;
+            lobby.Kind = (Domain.Context.LobbyBuilderContext.IsPrivate ? LobbyKind.Private : LobbyKind.Standard).ToString();
+            lobby.IsSpectatorHosted = Domain.Context.LobbyBuilderContext.IsPrivate && Domain.Context.LobbyBuilderContext.IsSpectatorHost;
+            lobby.Players.Add(new Domain.Models.WebSocket.Player
+            {
+                Name = NetplayPreferences.Name,
+                IsHost = true,
+                CustomVariants = MainMenu.VersusMatchSettings.Variants.CustomVariantTitles(),
+                UseInstantReplay = NetplayOptions.UseInstantReplay,
+                HaveModifiedGameFiles = GameFilesIntegrity.IsModified,
+                Platform = Domain.Utils.Platform.Current
+            });
+            AddWiderSetLobbyMod(lobby);
+
+            __instance.AddLoader("CREATING LOBBY...");
+            Sounds.ui_click.Play();
+
+            inputService.DisableAllControllers();
+
+            Action onSucess = () =>
+            {
+                inputService.EnableAllControllers();
+                inputService.DisableAllControllerExceptLocal();
+                __instance.RemoveLoader();
+                Sounds.ui_click.Play();
+                __instance.State = MainMenu.MenuState.Rollcall;
+                __instance.BackState = Domain.Models.MenuState.NetplaySelect.ToTFModel();
+                var roomPeerUrl = $"{roomUrl}?peer={matchmakingService.GetRoomPeerId()}";
+
+                if (matchmakingService.IsSpectator())
+                {
+                    netplayManager.SetSpectatorMode(roomPeerUrl, null);
+                }
+                else
+                {
+                    netplayManager.SetRoomAndServerMode(roomPeerUrl, true);
+                }
+
+                StateApi.Current.SetSeed(matchmakingService.GetOwnLobby().GameData.Seed);
+
+                //Apply length
+                MainMenu.VersusMatchSettings.MatchLength = (MatchSettings.MatchLengths)lobby.GameData.MatchLength;
+
+                //if (MainMenu.VersusMatchSettings.Variants.ContainsCustomVariant(lobby.GameData.Variants))
+                //{
+                //    Sounds.ui_clickSpecial.Play(160, 4);
+                //    Notification.Create(__instance, $"Be CAREFUL! Custom variants might not work properly", 15, 500);
+                //}
+            };
+
+            Action onFail = () =>
+            {
+                Notification.Create(__instance, $"Failed to create lobby", 10, 120);
+                inputService.EnableAllControllers();
+                __instance.RemoveLoader();
+                TowerFall.Sounds.ui_invalid.Play();
+                __instance.State = Domain.Context.LobbyBuilderContext.IsPrivate
+                    ? Domain.Models.MenuState.PrivateSelect.ToTFModel()
+                    : Domain.Models.MenuState.LobbyBrowser.ToTFModel();
+            };
+
+            matchmakingService.CreateLobby(onSucess, onFail);
+        }
+
+        /// <summary>Lists the current server's lobbies again (the lobby browser's ALT, and after a
+        /// server switch).</summary>
+        internal static void RefreshLobbies(MainMenu __instance)
+        {
+            var inputService = ServiceCollections.ResolveInputService();
+            var matchmakingService = ServiceCollections.ResolveMatchmakingService();
+
+            inputService.DisableAllControllers();
+
+            nextServerPull = DateTime.UtcNow.AddSeconds(3);
+            Sounds.ui_altCostumeShift.Play();
+            __instance.AddLoader("FINDING LOBBIES...");
+
+            foreach (var lobby in lobbies.ToArray())
+            {
+                lobby.RemoveSelf();
+            }
+
+            lobbies.Clear();
+
+            if (lobbyPanel != null)
+            {
+                lobbyPanel.RemoveSelf();
+                lobbyPanel = null;
+            }
+
+            matchmakingService.ResetLobbies();
+            matchmakingService.GetLobbies(OnRetrieveSuccess, () =>
+            {
+                __instance.RemoveLoader();
+                Notification.Create(__instance, "Failed to retrieve lobbies...");
+                Sounds.ui_invalid.Play();
+                inputService.EnableAllControllers();
+            });
         }
 
         private static void AddNetplayButtonToMenu(MainMenu self)
@@ -1134,6 +1163,13 @@ namespace TF.EX.Patchs.Scene
             self.BackState = Domain.Models.MenuState.NetplaySelect.ToTFModel();
             self.AddLoader("SEARCHING FOR OPPONENTS...");
             self.ButtonGuideB.SetDetails(MenuButtonGuide.ButtonModes.Back, "CANCEL");
+
+            StartQuickPlaySearch(self);
+        }
+
+        internal static void StartQuickPlaySearch(MainMenu self)
+        {
+            var matchmakingService = ServiceCollections.ResolveMatchmakingService();
 
             Task.Run(() => matchmakingService.EnterQuickPlay(
                 _ => { },
