@@ -164,6 +164,8 @@ namespace TF.EX.Domain.Services
                 return false;
             }
 
+            var listenToken = cancellationToken;
+
             Task.Run(async () =>
             {
                 try
@@ -196,6 +198,12 @@ namespace TF.EX.Domain.Services
                 }
                 catch (Exception ex)
                 {
+                    if (listenToken.IsCancellationRequested)
+                    {
+                        // Closed on purpose (Close(): a server switch, leaving the online screens).
+                        return;
+                    }
+
                     _logger.LogError<MatchmakingService>("Error while listening to server message", ex);
                     _logger.LogError<MatchmakingService>("inner exception", ex.InnerException);
 
