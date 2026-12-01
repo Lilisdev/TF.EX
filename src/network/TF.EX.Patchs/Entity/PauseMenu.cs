@@ -173,6 +173,13 @@ namespace TF.EX.Patchs.Entity
         public static bool PauseMenu_AddItem(PauseMenu __instance, ref string name)
         {
             var logger = ServiceCollections.ResolveLogger();
+            if (name != "QUIT" && IsCoopEndgame(__instance))
+            {
+                // Co-op online (Hyperfold's fork): RESTART, MAP and CONTINUE would run on this peer
+                // only and leave the others behind; the end screens offer QUIT only for now.
+                return false;
+            }
+
             if (name == "MATCH SETTINGS" && (IsNetplayEndgame(__instance) || IsNetplayLevel()))
             {
                 logger.LogDebug<PauseMenuPatch>("Ignore Adding MATCH SETTINGS button to VersusMatchEnd menu on netplay");
@@ -264,6 +271,14 @@ namespace TF.EX.Patchs.Entity
         }
 
         private static bool IsReplayPlayback() => ReplayApi.Current?.IsPlayback == true;
+
+        private static bool IsCoopEndgame(PauseMenu self)
+        {
+            var menuType = Traverse.Create(self).Field("menuType").GetValue<MenuType>();
+            return menuType is MenuType.QuestGameOver or MenuType.QuestComplete or MenuType.DarkWorldGameOver or MenuType.DarkWorldComplete
+                && IsNetplayLevel()
+                && Domain.Utils.CoopLobby.IsCoop(ServiceCollections.ResolveMatchmakingService().GetOwnLobby());
+        }
 
         private static bool IsNetplayEndgame(PauseMenu self)
         {
