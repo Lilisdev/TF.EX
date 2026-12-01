@@ -1603,7 +1603,11 @@ namespace TF.EX.Domain.Services
 
             if (lobby.GameData.MapId != previous.GameData.MapId)
             {
-                if (lobby.GameData.MapId >= 0 && lobby.GameData.MapId < TowerFall.GameData.VersusTowers.Count)
+                if (Utils.CoopLobby.IsQuest(lobby))
+                {
+                    LobbyUpdateFeed.Push(Utils.CoopLobby.TowerName(lobby.GameData.MapId), null, NeutralTint);
+                }
+                else if (lobby.GameData.MapId >= 0 && lobby.GameData.MapId < TowerFall.GameData.VersusTowers.Count)
                 {
                     var theme = TowerFall.GameData.VersusTowers[lobby.GameData.MapId].Theme;
 
@@ -1643,6 +1647,7 @@ namespace TF.EX.Domain.Services
                 TowerFall.Modes.LastManStanding => "LAST MAN STANDING",
                 TowerFall.Modes.HeadHunters => "HEADHUNTERS",
                 TowerFall.Modes.TeamDeathmatch => "TEAM DEATHMATCH",
+                TowerFall.Modes.Quest => "QUEST (CO-OP)",
                 _ => ((TowerFall.Modes)mode).ToString().ToUpperInvariant(),
             };
         }

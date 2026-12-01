@@ -550,6 +550,13 @@ namespace TF.EX.Patchs.Entity.MenuItem
 
             netplayManager.UpdateNumPlayers(lobby.Players.Count);
 
+            if (Domain.Utils.CoopLobby.IsQuest(lobby))
+            {
+                __instance.MainMenu.FadeAction = Scene.CoopLaunch.StartQuest;
+                __instance.MainMenu.State = MainMenu.MenuState.Fade;
+                return;
+            }
+
             __instance.MainMenu.FadeAction = MainMenu.GotoVersusLevelSelect;
             __instance.MainMenu.State = MainMenu.MenuState.Fade;
         }

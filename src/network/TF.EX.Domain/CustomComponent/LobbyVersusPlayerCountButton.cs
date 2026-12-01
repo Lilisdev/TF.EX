@@ -32,6 +32,13 @@ namespace TF.EX.Domain.CustomComponent
         {
             base.Update();
 
+            if (Utils.CoopLobby.IsQuest(ownLobby))
+            {
+                ownLobby.MaxPlayers = Utils.CoopLobby.PLAYERS;
+                DrawLeft = DrawRight = false;
+                return;
+            }
+
             if (ownLobby.IsSeriesLobby)
             {
                 UpdateSeriesShape();

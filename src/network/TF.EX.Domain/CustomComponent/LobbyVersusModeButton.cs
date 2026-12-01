@@ -17,7 +17,9 @@ namespace TF.EX.Domain.CustomComponent
 
         private TowerFall.Modes[] AvailableModes => ownLobby.IsSeriesLobby
             ? new[] { ownLobby.MaxPlayers == LobbyVersusSeriesButton.TEAM_PLAYERS ? TowerFall.Modes.TeamDeathmatch : TowerFall.Modes.LastManStanding }
-            : Modes;
+            : Utils.CoopLobby.CanOffer && !Context.LobbyBuilderContext.IsEditing
+                ? Modes.Append(TowerFall.Modes.Quest).ToArray()
+                : Modes;
 
         public LobbyVersusModeButton(Vector2 position, Vector2 tweenFrom) : base(position, tweenFrom, 200, 30)
         {
@@ -61,7 +63,20 @@ namespace TF.EX.Domain.CustomComponent
         private void SelectMode(TowerFall.Modes mode)
         {
             Sounds.ui_move2.Play();
+            var wasQuest = Utils.CoopLobby.IsQuest(ownLobby);
             ownLobby.GameData.Mode = (int)mode;
+
+            if (mode == TowerFall.Modes.Quest)
+            {
+                ownLobby.GameData.MapId = 0;
+                ownLobby.GameData.MatchLength = 0;
+                Utils.CoopLobby.Enforce(ownLobby);
+            }
+            else if (wasQuest)
+            {
+                ownLobby.GameData.MapId = -1;
+                ownLobby.GameData.MatchLength = (int)MatchSettings.MatchLengths.Standard;
+            }
 
             if (mode == TowerFall.Modes.TeamDeathmatch && ownLobby.MaxPlayers < TEAM_MODE_MIN_PLAYERS)
             {
@@ -91,9 +106,10 @@ namespace TF.EX.Domain.CustomComponent
 
             var mode = (TowerFall.Modes)ownLobby.GameData.Mode;
 
-            Draw.OutlineTextureCentered(VersusModeButton.GetModeIcon(mode), Position + new Vector2(0f, -20f), Color.White, new Vector2(1f + iconWiggler.Value * 0.1f, 1f - iconWiggler.Value * 0.1f));
+            var isQuest = mode == TowerFall.Modes.Quest;
+            Draw.OutlineTextureCentered(isQuest ? TFGame.Atlas["quest/shield"] : VersusModeButton.GetModeIcon(mode), Position + new Vector2(0f, -20f), Color.White, new Vector2(1f + iconWiggler.Value * 0.1f, 1f - iconWiggler.Value * 0.1f));
             Draw.OutlineTextCentered(TFGame.Font, "GAME MODE:", Position + new Vector2(0f, -5f), base.DrawColor, 1f);
-            Draw.OutlineTextCentered(TFGame.Font, VersusModeButton.GetModeName(mode), Position + new Vector2(0f, 4f), base.DrawColor, 2f);
+            Draw.OutlineTextCentered(TFGame.Font, isQuest ? "QUEST (CO-OP)" : VersusModeButton.GetModeName(mode), Position + new Vector2(0f, 4f), base.DrawColor, 2f);
         }
     }
 }

@@ -25,6 +25,23 @@ namespace TF.EX.Domain.CustomComponent
         {
             base.Update();
 
+            coinSprite.Visible = !Utils.CoopLobby.IsQuest(ownLobby);
+
+            if (Utils.CoopLobby.IsQuest(ownLobby))
+            {
+                var hardcore = Utils.CoopLobby.IsHardcore(ownLobby);
+                if (base.Selected && (MenuInput.Right && !hardcore || MenuInput.Left && hardcore))
+                {
+                    Sounds.ui_move2.Play();
+                    ownLobby.GameData.MatchLength = hardcore ? 0 : 1;
+                    base.OnConfirm();
+                }
+
+                DrawLeft = Utils.CoopLobby.IsHardcore(ownLobby);
+                DrawRight = !DrawLeft;
+                return;
+            }
+
             if (base.Selected)
             {
                 var matchLength = (MatchSettings.MatchLengths)ownLobby.GameData.MatchLength;
@@ -55,6 +72,15 @@ namespace TF.EX.Domain.CustomComponent
 
         public override void Render()
         {
+            if (Utils.CoopLobby.IsQuest(ownLobby))
+            {
+                Draw.OutlineTextCentered(TFGame.Font, "DIFFICULTY", Position + new Vector2(0f, -6f), base.DrawColor, 2f);
+                Draw.OutlineTextCentered(TFGame.Font, Utils.CoopLobby.DifficultyName(ownLobby), Position + new Vector2(0f, 6f),
+                    Utils.CoopLobby.IsHardcore(ownLobby) ? QuestDifficultySelect.HardcoreColor : base.DrawColor, 1f);
+                base.Render();
+                return;
+            }
+
             Sprite<int> sprite;
 
             sprite = coinSprite;

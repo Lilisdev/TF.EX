@@ -684,6 +684,22 @@ namespace TF.EX.Patchs.Scene
                         return;
                     }
 
+                    if (Domain.Utils.CoopLobby.IsQuest(matchmakingService.GetOwnLobby()) && !NetplayServers.IsCoopServer)
+                    {
+                        // Co-op lobbies are published on the co-op servers only.
+                        NetplayServers.Select(NetplayServers.CoopServer());
+                        matchmakingService.DisconnectFromServer();
+                        matchmakingService.ResetPeer();
+                        __instance.AddLoader("CREATING LOBBY...");
+                        var toggles = variantsToggle;
+                        Task.Run(() =>
+                        {
+                            matchmakingService.ConnectToServerAndListen();
+                            matchmakingService.RunOnGameThread(() => CreateLobbyOnServer(__instance, toggles));
+                        });
+                        return;
+                    }
+
                     CreateLobbyOnServer(__instance, variantsToggle);
                 }
             }
