@@ -1603,9 +1603,9 @@ namespace TF.EX.Domain.Services
 
             if (lobby.GameData.MapId != previous.GameData.MapId)
             {
-                if (Utils.CoopLobby.IsQuest(lobby))
+                if (Utils.CoopLobby.IsCoop(lobby))
                 {
-                    LobbyUpdateFeed.Push(Utils.CoopLobby.TowerName(lobby.GameData.MapId), null, NeutralTint);
+                    LobbyUpdateFeed.Push(Utils.CoopLobby.TowerName(lobby, lobby.GameData.MapId), null, NeutralTint);
                 }
                 else if (lobby.GameData.MapId >= 0 && lobby.GameData.MapId < TowerFall.GameData.VersusTowers.Count)
                 {
@@ -1648,6 +1648,7 @@ namespace TF.EX.Domain.Services
                 TowerFall.Modes.HeadHunters => "HEADHUNTERS",
                 TowerFall.Modes.TeamDeathmatch => "TEAM DEATHMATCH",
                 TowerFall.Modes.Quest => "QUEST (CO-OP)",
+                TowerFall.Modes.DarkWorld => "DARK WORLD (CO-OP)",
                 _ => ((TowerFall.Modes)mode).ToString().ToUpperInvariant(),
             };
         }

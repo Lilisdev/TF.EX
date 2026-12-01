@@ -30,7 +30,7 @@ namespace TF.EX.Domain.CustomComponent
         {
             base.Update();
 
-            if (Utils.CoopLobby.IsQuest(ownLobby))
+            if (Utils.CoopLobby.IsCoop(ownLobby))
             {
                 ownLobby.GameData.BestOf = 0;
                 DrawLeft = DrawRight = false;
@@ -57,7 +57,7 @@ namespace TF.EX.Domain.CustomComponent
         public override void Render()
         {
             var bestOf = ownLobby.GameData.BestOf;
-            var detail = Utils.CoopLobby.IsQuest(ownLobby) ? "OFF (VERSUS ONLY)" : bestOf == 0 ?
+            var detail = Utils.CoopLobby.IsCoop(ownLobby) ? "OFF (VERSUS ONLY)" : bestOf == 0 ?
                     IsLocked ?
                         "OFF (SET AT CREATION ONLY)"
                         : "OFF"

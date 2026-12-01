@@ -684,7 +684,7 @@ namespace TF.EX.Patchs.Scene
                         return;
                     }
 
-                    if (Domain.Utils.CoopLobby.IsQuest(matchmakingService.GetOwnLobby()) && !NetplayServers.IsCoopServer)
+                    if (Domain.Utils.CoopLobby.IsCoop(matchmakingService.GetOwnLobby()) && !NetplayServers.IsCoopServer)
                     {
                         // Co-op lobbies are published on the co-op servers only.
                         NetplayServers.Select(NetplayServers.CoopServer());

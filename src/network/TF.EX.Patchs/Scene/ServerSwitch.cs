@@ -45,7 +45,7 @@ namespace TF.EX.Patchs.Scene
                     return Where.None;
                 }
 
-                if (Domain.Utils.CoopLobby.IsQuest(lobby))
+                if (Domain.Utils.CoopLobby.IsCoop(lobby))
                 {
                     return Where.FixedLobby;
                 }
@@ -53,7 +53,7 @@ namespace TF.EX.Patchs.Scene
                 return CanMove(matchmakingService, lobby) ? Where.OwnLobby : Where.FixedLobby;
             }
 
-            if (menu.State.ToDomainModel() == Domain.Models.MenuState.LobbyBuilder && Domain.Utils.CoopLobby.IsQuest(lobby))
+            if (menu.State.ToDomainModel() == Domain.Models.MenuState.LobbyBuilder && Domain.Utils.CoopLobby.IsCoop(lobby))
             {
                 return Where.CoopBuilder;
             }

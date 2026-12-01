@@ -25,7 +25,7 @@ namespace TF.EX.Domain.CustomComponent
         {
             base.Update();
 
-            if (Utils.CoopLobby.IsQuest(ownLobby))
+            if (Utils.CoopLobby.IsCoop(ownLobby))
             {
                 UpdateQuest();
                 return;
@@ -81,7 +81,7 @@ namespace TF.EX.Domain.CustomComponent
 
         private void UpdateQuest()
         {
-            var count = Utils.CoopLobby.TowerCount;
+            var count = Utils.CoopLobby.TowerCount(ownLobby);
             var id = Utils.CoopLobby.Tower(ownLobby);
 
             if (base.Selected)
@@ -104,19 +104,20 @@ namespace TF.EX.Domain.CustomComponent
             DrawLeft = id > 0;
             DrawRight = id < count - 1;
 
-            if (shownQuestTower == id)
+            var shown = id + (Utils.CoopLobby.IsDarkWorld(ownLobby) ? 1000 : 0);
+            if (shownQuestTower == shown)
             {
                 return;
             }
 
-            shownQuestTower = id;
+            shownQuestTower = shown;
             RemoveComponents();
-            var imgs = Utils.CoopLobby.TowerGraphics(id);
+            var imgs = Utils.CoopLobby.TowerGraphics(ownLobby, id);
             block = imgs[0];
             icon = imgs[1];
             Add(block);
             Add(icon);
-            _title = new OutlineText(TFGame.Font, Utils.CoopLobby.TowerName(id))
+            _title = new OutlineText(TFGame.Font, Utils.CoopLobby.TowerName(ownLobby, id))
             {
                 Scale = Vector2.One * 2f,
                 Color = base.DrawColor,

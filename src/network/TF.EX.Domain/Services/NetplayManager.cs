@@ -354,7 +354,7 @@ namespace TF.EX.Domain.Services
 
         private static void SpawnFirstRound(TowerFall.RoundLogic roundLogic)
         {
-            if (roundLogic is TowerFall.QuestRoundLogic)
+            if (roundLogic is TowerFall.QuestRoundLogic or TowerFall.DarkWorldRoundLogic)
             {
                 return; // its OnLevelLoadFinish spawned the players, the same on every peer
             }
