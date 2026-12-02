@@ -1924,19 +1924,31 @@ namespace TF.EX.Domain.Services
             _webSocket = new ClientWebSocket();
         }
 
-        private bool EnsureConnection()
+        /// <summary>
+        /// Reconnects when the socket dropped. Hyperfold's fork: ConnectToServerAndListen blocks
+        /// until the socket opens, and these requests are started from the game thread; in the
+        /// browser, blocking the game thread on a WebSocket never returns (the page froze when a
+        /// lobby was created after the connection had dropped). The connection now runs on a
+        /// worker and the request waits for it without blocking its caller.
+        /// </summary>
+        private async Task<bool> EnsureConnection()
         {
-            if (_webSocket.State == WebSocketState.Closed || _webSocket.State == WebSocketState.Aborted)
+            if (_webSocket.State == WebSocketState.Open)
             {
-                Close();
+                return true;
             }
 
-            if (_webSocket.State != WebSocketState.Open)
-            {
-                return ConnectToServerAndListen();
-            }
+            await Task.Yield();
 
-            return true;
+            return await Task.Run(() =>
+            {
+                if (_webSocket.State == WebSocketState.Closed || _webSocket.State == WebSocketState.Aborted)
+                {
+                    Close();
+                }
+
+                return _webSocket.State == WebSocketState.Open || ConnectToServerAndListen();
+            });
         }
 
         public void DisconnectFromServer()
@@ -2104,7 +2116,7 @@ namespace TF.EX.Domain.Services
             onResult[$"{actionName}-success"] = onSuccess == null ? null : () => RunOnGameThread(onSuccess);
             onResult[$"{actionName}-fail"] = onFail == null ? null : () => RunOnGameThread(onFail);
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 RunOnGameThread(onFail);
                 return;
@@ -2210,7 +2222,7 @@ namespace TF.EX.Domain.Services
             searchingStandardCount = 0;
             searchingWideCount = 0;
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 if (onFail != null)
                 {
@@ -2247,7 +2259,7 @@ namespace TF.EX.Domain.Services
             searchingStandardCount = 0;
             searchingWideCount = 0;
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 onRankedFailed?.Invoke("Cannot reach the server");
                 return;
@@ -2395,7 +2407,7 @@ namespace TF.EX.Domain.Services
 
             onLeaderboard = onResult == null ? null : data => RunOnGameThread(() => onResult(data));
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 onLeaderboard = null;
 
@@ -2415,7 +2427,7 @@ namespace TF.EX.Domain.Services
             pendingProfileRank = rank;
             onPlayerProfile = onResult == null ? null : profile => RunOnGameThread(() => onResult(profile));
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 onPlayerProfile = null;
 
@@ -2496,12 +2508,18 @@ namespace TF.EX.Domain.Services
         {
             var own = GetOwnPlayer();
 
-            if (own == null || !EnsureConnection())
+            if (own == null)
             {
                 return;
             }
 
-            _ = SendUpdatePlayer(own);
+            _ = Task.Run(async () =>
+            {
+                if (await EnsureConnection())
+                {
+                    await SendUpdatePlayer(own);
+                }
+            });
         }
 
         public async Task LeaveLobby(Action onSucess, Action onFail)
