@@ -80,6 +80,7 @@ namespace TF.EX.Domain.Ports
         void DrainGameThreadActions();
         void ApplyTeamsToMatchSettings();
         void RestoreArchersFromLobbyIfNeeded();
+        void NotifyCoopEnded();
         void NotifyMatchEnded(int winnerSeat, IList<int> scores, IList<SeatStats> stats, int? tower);
         IEnumerable<EndGameStatus> GetEndGameStatus();
         Task RematchChoice();

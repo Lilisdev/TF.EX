@@ -16,6 +16,14 @@ namespace TF.EX.Patchs.Scene
     /// </summary>
     internal static class CoopLaunch
     {
+        static CoopLaunch()
+        {
+            CoopLobby.Restart = Start;
+        }
+
+        /// <summary>Registers the restart hook (CoopLobby.Restart) before any co-op run.</summary>
+        internal static void Register() => CoopLobby.Restart ??= Start;
+
         public static void Start()
         {
             var lobby = ServiceCollections.ResolveMatchmakingService().GetOwnLobby();

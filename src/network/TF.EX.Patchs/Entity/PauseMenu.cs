@@ -120,6 +120,44 @@ namespace TF.EX.Patchs.Entity
             return true;
         }
 
+        [HarmonyPostfix]
+        [HarmonyPatch(MethodType.Constructor, new[] { typeof(Level), typeof(Microsoft.Xna.Framework.Vector2), typeof(MenuType), typeof(int) })]
+        public static void PauseMenu_Ctor(PauseMenu __instance)
+        {
+            if (IsCoopEndgame(__instance))
+            {
+                Scene.CoopLaunch.Register();
+                ServiceCollections.ResolveMatchmakingService().NotifyCoopEnded();
+            }
+        }
+
+        private static void CoopRestartVote(PauseMenu menu)
+        {
+            var matchmakingService = ServiceCollections.ResolveMatchmakingService();
+
+            if (matchmakingService.GetOwnLobby().IsEmpty)
+            {
+                Sounds.ui_invalid.Play();
+                Notification.Create(TFGame.Instance.Scene, "All players left...");
+                return;
+            }
+
+            if (ReferenceEquals(votedMenu, menu))
+            {
+                return;
+            }
+
+            votedMenu = menu;
+            ServiceCollections.ResolveInputService().DisableAllControllers();
+            Sounds.ui_click.Play();
+
+            Task.Run(async () =>
+            {
+                await matchmakingService.RematchChoice();
+                matchmakingService.RunOnGameThread(() => Notification.Create(TFGame.Instance.Scene, "Waiting for other players...", 10, 10, true));
+            });
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch("VersusRematch")]
         public static bool PauseMenu_VersusRematch(PauseMenu __instance)
@@ -170,14 +208,23 @@ namespace TF.EX.Patchs.Entity
 
         [HarmonyPrefix]
         [HarmonyPatch("AddItem")]
-        public static bool PauseMenu_AddItem(PauseMenu __instance, ref string name)
+        public static bool PauseMenu_AddItem(PauseMenu __instance, ref string name, ref Action action)
         {
             var logger = ServiceCollections.ResolveLogger();
-            if (name != "QUIT" && IsCoopEndgame(__instance))
+            if (IsCoopEndgame(__instance))
             {
-                // Co-op online (Hyperfold's fork): RESTART, MAP and CONTINUE would run on this peer
-                // only and leave the others behind; the end screens offer QUIT only for now.
-                return false;
+                // Co-op online (Hyperfold's fork): MAP and CONTINUE would run on this peer only.
+                // RESTART goes through the server's end-of-game vote: the run starts again on
+                // every peer once all players chose it (RematchLobby), otherwise everyone goes
+                // back to the lobby when the vote's time runs out.
+                if (name == "RESTART")
+                {
+                    var menu = __instance;
+                    action = () => CoopRestartVote(menu);
+                    return true;
+                }
+
+                return name == "QUIT";
             }
 
             if (name == "MATCH SETTINGS" && (IsNetplayEndgame(__instance) || IsNetplayLevel()))

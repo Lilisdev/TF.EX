@@ -14,6 +14,10 @@ namespace TF.EX.Domain.Utils
     public static class CoopLobby
     {
         public const int QUEST_PLAYERS = 2;
+
+        /// <summary>Starts the lobby's co-op tower again on this peer (set by TF.EX.Patchs:
+        /// CoopLaunch.Start); run when the server confirms that every player chose RESTART.</summary>
+        public static Action Restart;
         public const int DARK_WORLD_MAX_PLAYERS = 4;
 
         public static bool IsQuest(Lobby lobby) => lobby != null && (TowerFall.Modes)lobby.GameData.Mode == TowerFall.Modes.Quest;

@@ -1033,6 +1033,14 @@ namespace TF.EX.Domain.Services
 
                         _inputService.EnableAllControllers();
                         Sounds.ui_click.Play();
+
+                        if (Utils.CoopLobby.IsCoop(ownLobby) && Utils.CoopLobby.Restart != null)
+                        {
+                            // Co-op (Hyperfold's fork): everyone chose RESTART, the same tower again.
+                            Utils.CoopLobby.Restart();
+                            return;
+                        }
+
                         Engine.Instance.Scene = new MapScene(MainMenu.RollcallModes.Versus);
                         (TFGame.Instance.Scene as Level).Session.MatchSettings.LevelSystem.Dispose();
                     }
@@ -2719,6 +2727,26 @@ namespace TF.EX.Domain.Services
             {
                 pendingRollcallLobby = ownLobby;
             }
+        }
+
+        /// <summary>
+        /// Co-op (Hyperfold's fork): the run ended (game over or tower complete). Opens the
+        /// server's end-of-game vote like a Versus match end, without a winner (no ranking report).
+        /// </summary>
+        public void NotifyCoopEnded()
+        {
+            if (ownLobby.IsEmpty || isMatchEndReported)
+            {
+                return;
+            }
+
+            isMatchEndReported = true;
+
+            Task.Run(async () =>
+            {
+                var message = new MatchEndedMessage { MatchEnded = new MatchEnded { Frame = ExFlags.CurrentFrame } };
+                await Send(MessagePackSerializer.ConvertToJson(MessagePackSerializer.Serialize(message)));
+            });
         }
 
         public void NotifyMatchEnded(int winnerSeat, IList<int> scores, IList<SeatStats> stats, int? tower)
