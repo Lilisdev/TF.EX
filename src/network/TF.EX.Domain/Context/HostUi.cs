@@ -10,5 +10,10 @@ namespace TF.EX.Domain.Context
         /// <summary>Draws EX's in-game pause (title, options, selected index, footer) in the host's
         /// style, instead of EX's black box; EX keeps its input and actions. Null: EX draws it.</summary>
         public static System.Action<string, string[], int, string> DrawPause;
+
+        /// <summary>Draws EX's end-of-match vote (seconds left; per seat: seat index and its choice,
+        /// "" while undecided; whether the local player only spectates) in the host's style.
+        /// Null: EX draws it.</summary>
+        public static System.Action<int, (int Seat, string Choice)[], bool> DrawEndChoices;
     }
 }
