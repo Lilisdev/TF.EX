@@ -32,7 +32,7 @@ namespace TF.EX.Domain.Services
         private Task _skinBundleSendQueue = Task.CompletedTask;
         private HashSet<string> _skinKnownPeers = [];
 
-        private ClientWebSocket _webSocket;
+        private MmSocket _webSocket;
         private byte[] _buffer = new byte[1056];
 
         private ICollection<Lobby> _lobbies = null;
@@ -118,7 +118,7 @@ namespace TF.EX.Domain.Services
             ISkinStreamService skinStreamService,
             ILogger logger)
         {
-            _webSocket = new ClientWebSocket();
+            _webSocket = new MmSocket();
             _netplayManager = netplayManager;
             cancellationToken = cancellationTokenSource.Token;
             _logger = logger;
@@ -1929,7 +1929,9 @@ namespace TF.EX.Domain.Services
             cancellationTokenSource.Cancel();
             cancellationTokenSource = new CancellationTokenSource();
             cancellationToken = cancellationTokenSource.Token;
-            _webSocket = new ClientWebSocket();
+            // In the browser the old socket lives on the page: close it there (MmSocket.Release).
+            _webSocket.Release();
+            _webSocket = new MmSocket();
         }
 
         /// <summary>
