@@ -32,8 +32,7 @@ namespace TF.EX.Patchs
         public static bool IsLocked()
         {
             return TFGame.Instance.Scene is MainMenu menu
-                && (menu.State.ToDomainModel() == TF.EX.Domain.Models.MenuState.LobbyBuilder
-                    || menu.State == MainMenu.MenuState.Variants && TF.EX.Domain.Context.LobbyBuilderContext.InVariants)
+                && menu.State.ToDomainModel() == TF.EX.Domain.Models.MenuState.LobbyBuilder
                 && TF.EX.Domain.ServiceCollections.ResolveMatchmakingService().GetOwnLobby().IsSeriesLobby;
         }
 
