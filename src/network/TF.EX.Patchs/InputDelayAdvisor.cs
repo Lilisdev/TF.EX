@@ -661,16 +661,7 @@ namespace TF.EX.Patchs
         }
 
         // Hyperfold's fork (user, 03/12): the delay in netplay timesteps and in milliseconds.
-        // The delay is set in 240-per-second steps; a session at a lower rate (Hyperfold's servers:
-        // 60/s, GGRSConfig.Fps) runs it as ceil(delay * fps / 240) of its own steps (the ggrs-ffi
-        // build's at_rate): the label shows those, and their real duration.
-        private static string Ms(int delay)
-        {
-            var fps = ServiceCollections.ResolveNetplayManager().GetSessionFps();
-            var steps = fps >= Constants.NETPLAY_FPS ? delay : (delay * fps + Constants.NETPLAY_FPS - 1) / Constants.NETPLAY_FPS;
-            var ms = fps > 0 ? Math.Round(steps * 1000.0 / fps) : Math.Round(delay * FrameMs);
-            return $"{steps} {(steps == 1 ? "STEP" : "STEPS")} / {ms}MS";
-        }
+        private static string Ms(int delay) => $"{delay} {(delay == 1 ? "STEP" : "STEPS")} / {Math.Round(delay * FrameMs)}MS";
 
         private static TowerFall.PlayerInput LocalInput()
         {
