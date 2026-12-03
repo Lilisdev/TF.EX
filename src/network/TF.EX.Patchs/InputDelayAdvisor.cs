@@ -660,8 +660,7 @@ namespace TF.EX.Patchs
                 (raw.Y * toBackBufferY - letterboxY - screen.DrawRect.Y) / screen.Scale);
         }
 
-        // Hyperfold's fork (user, 03/12): the delay in netplay timesteps and in milliseconds.
-        private static string Ms(int delay) => $"{delay} {(delay == 1 ? "STEP" : "STEPS")} / {Math.Round(delay * FrameMs)}MS";
+        private static string Ms(int delay) => $"{Math.Round(delay * FrameMs)}MS";
 
         private static TowerFall.PlayerInput LocalInput()
         {
