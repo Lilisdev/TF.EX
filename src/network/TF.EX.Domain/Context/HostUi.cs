@@ -15,5 +15,9 @@ namespace TF.EX.Domain.Context
         /// "" while undecided; whether the local player only spectates) in the host's style.
         /// Null: EX draws it.</summary>
         public static System.Action<int, (int Seat, string Choice)[], bool> DrawEndChoices;
+
+        /// <summary>Draws one of EX's notifications (text, top-left corner of its bubble) in the host's
+        /// style. Null: EX draws its speech bubble.</summary>
+        public static System.Action<string, Microsoft.Xna.Framework.Vector2> DrawNotification;
     }
 }
