@@ -406,7 +406,8 @@ namespace TF.EX.Patchs.Scene
                 InputDelayAdvisor.Render();
             }
 
-            if (__instance.State.ToDomainModel() is Domain.Models.MenuState.QuickPlaySearch or Domain.Models.MenuState.RankedSearch)
+            if (__instance.State.ToDomainModel() is Domain.Models.MenuState.QuickPlaySearch or Domain.Models.MenuState.RankedSearch
+                && !Domain.Context.HostUi.OwnOverlays)
             {
                 RenderSearchingCounts(ServiceCollections.ResolveMatchmakingService());
             }
@@ -1183,8 +1184,11 @@ namespace TF.EX.Patchs.Scene
             }
 
             self.BackState = Domain.Models.MenuState.NetplaySelect.ToTFModel();
-            self.AddLoader("SEARCHING FOR OPPONENTS...");
-            self.ButtonGuideB.SetDetails(MenuButtonGuide.ButtonModes.Back, "CANCEL");
+            if (!Domain.Context.HostUi.OwnOverlays)
+            {
+                self.AddLoader("SEARCHING FOR OPPONENTS...");
+                self.ButtonGuideB.SetDetails(MenuButtonGuide.ButtonModes.Back, "CANCEL");
+            }
 
             StartQuickPlaySearch(self);
         }
