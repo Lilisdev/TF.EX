@@ -121,10 +121,6 @@ namespace TF.EX.Patchs.Scene
                     {
                         CreateNetplaySelect(__instance);
                     }
-                    else if (name == "Destroy")
-                    {
-                        HyperfoldNetplay.HubDestroyed(__instance);
-                    }
                     return false;
                 case Domain.Models.MenuState.PrivateSelect:
                     if (name == "Create")
@@ -809,11 +805,9 @@ namespace TF.EX.Patchs.Scene
                 inputService.EnableAllControllers();
                 __instance.RemoveLoader();
                 TowerFall.Sounds.ui_invalid.Play();
-                __instance.State = HyperfoldNetplay.Hub != null
-                    ? Domain.Models.MenuState.NetplaySelect.ToTFModel()
-                    : Domain.Context.LobbyBuilderContext.IsPrivate
-                        ? Domain.Models.MenuState.PrivateSelect.ToTFModel()
-                        : Domain.Models.MenuState.LobbyBrowser.ToTFModel();
+                __instance.State = Domain.Context.LobbyBuilderContext.IsPrivate
+                    ? Domain.Models.MenuState.PrivateSelect.ToTFModel()
+                    : Domain.Models.MenuState.LobbyBrowser.ToTFModel();
             };
 
             matchmakingService.CreateLobby(onSucess, onFail);
@@ -953,14 +947,6 @@ namespace TF.EX.Patchs.Scene
             Domain.Context.MenuReturn.NetplayEntry = ResolveNetplayEntryState(self) ?? Domain.Context.MenuReturn.NetplayEntry;
             Domain.Context.LobbyBuilderContext.IsPrivate = false;
             self.BackState = Domain.Context.MenuReturn.NetplayEntry ?? MainMenu.MenuState.Main;
-
-            // Hyperfold's fork (user, 03/12: "i want our own lobbies and netplay menus"): a mod that
-            // registered HyperfoldNetplay.Hub draws this screen itself (its Lobbies page); TF.EX's
-            // four tiles are not made.
-            if (HyperfoldNetplay.HubCreated(self))
-            {
-                return;
-            }
 
             var quickPlay = new NetplayMenuButton(new Vector2(55f, 90f), new Vector2(-160f, 120f), "QUICK PLAY", "2-4 ARCHERS", TFGame.MenuAtlas["GoldenArrow"], () =>
             {
@@ -1507,7 +1493,7 @@ namespace TF.EX.Patchs.Scene
             }
         }
 
-        internal static void SubmitJoinCode(MainMenu self, string code, bool asPlayer)
+        private static void SubmitJoinCode(MainMenu self, string code, bool asPlayer)
         {
             if (DateTime.UtcNow < nextJoinCodeAttempt)
             {
@@ -1558,7 +1544,7 @@ namespace TF.EX.Patchs.Scene
                 });
         }
 
-        internal static (bool canJoin, string reason) EvaluateLobbyCompatibility(Lobby newLobby)
+        private static (bool canJoin, string reason) EvaluateLobbyCompatibility(Lobby newLobby)
         {
             var widerSetModApi = ServiceCollections.ResolveWiderSetModApi();
 
@@ -1730,11 +1716,9 @@ namespace TF.EX.Patchs.Scene
         {
             self.BackState = Domain.Context.LobbyBuilderContext.IsEditing
                 ? MainMenu.MenuState.Rollcall
-                : HyperfoldNetplay.Hub != null
-                    ? Domain.Models.MenuState.NetplaySelect.ToTFModel()
-                    : Domain.Context.LobbyBuilderContext.IsPrivate
-                        ? Domain.Models.MenuState.PrivateSelect.ToTFModel()
-                        : Domain.Models.MenuState.LobbyBrowser.ToTFModel();
+                : Domain.Context.LobbyBuilderContext.IsPrivate
+                    ? Domain.Models.MenuState.PrivateSelect.ToTFModel()
+                    : Domain.Models.MenuState.LobbyBrowser.ToTFModel();
 
             if (variants.Count == 0)
             {
@@ -1865,7 +1849,7 @@ namespace TF.EX.Patchs.Scene
             }
         }
 
-        internal static string GetMissingVariantsMessage(ICollection<string> names)
+        private static string GetMissingVariantsMessage(ICollection<string> names)
         {
             const float MaxWidth = 290f;
 
@@ -2312,7 +2296,7 @@ namespace TF.EX.Patchs.Scene
             return separator > 0 && separator < name.Length - 1 ? name.Substring(separator + 1) : name;
         }
 
-        internal static void OnJoinSuccess(MainMenu self, Lobby newLobby, bool isPlayer)
+        private static void OnJoinSuccess(MainMenu self, Lobby newLobby, bool isPlayer)
         {
             var inputService = ServiceCollections.ResolveInputService();
             var matchmakingService = ServiceCollections.ResolveMatchmakingService();
@@ -2414,7 +2398,7 @@ namespace TF.EX.Patchs.Scene
             }
         }
 
-        internal static void OnFailedToJoinLobby(MainMenu self)
+        private static void OnFailedToJoinLobby(MainMenu self)
         {
             var inputService = ServiceCollections.ResolveInputService();
 
