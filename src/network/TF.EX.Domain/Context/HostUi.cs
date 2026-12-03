@@ -6,5 +6,9 @@ namespace TF.EX.Domain.Context
     public static class HostUi
     {
         public static bool OwnOverlays;
+
+        /// <summary>Draws EX's in-game pause (title, options, selected index, footer) in the host's
+        /// style, instead of EX's black box; EX keeps its input and actions. Null: EX draws it.</summary>
+        public static System.Action<string, string[], int, string> DrawPause;
     }
 }

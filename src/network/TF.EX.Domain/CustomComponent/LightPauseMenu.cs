@@ -182,6 +182,12 @@ namespace TF.EX.Domain.CustomComponent
             var height = 60f + (options.Length - 2) * LINE_HEIGHT;
             var isNoContestGreyed = IsRankedPlayer() && !IsNoContestAvailable();
 
+            if (Context.HostUi.DrawPause != null)
+            {
+                Context.HostUi.DrawPause("PAUSE", options, selectedIndex, "GAME KEEPS RUNNING");
+                return;
+            }
+
             Draw.Rect(centerX - width / 2f, TOP - 9f, width, height, Color.Black * 0.7f);
 
             DrawCentered("PAUSE", new Vector2(centerX, TOP), Color.White);
