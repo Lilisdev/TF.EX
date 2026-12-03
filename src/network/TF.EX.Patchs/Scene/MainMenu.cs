@@ -393,9 +393,9 @@ namespace TF.EX.Patchs.Scene
                 RenderWaitingForHost(matchmakingService);
                 RenderCheckingConnections(matchmakingService);
                 RenderQuickPlayStarting(matchmakingService);
-                InputDelayAdvisor.Render();
+                if (!Domain.Context.HostUi.OwnOverlays) InputDelayAdvisor.Render();
             }
-            else if (__instance.State.ToDomainModel() == Domain.Models.MenuState.SeriesLobby)
+            else if (__instance.State.ToDomainModel() == Domain.Models.MenuState.SeriesLobby && !Domain.Context.HostUi.OwnOverlays)
             {
                 InputDelayAdvisor.Render();
             }
@@ -405,7 +405,7 @@ namespace TF.EX.Patchs.Scene
                 RenderSearchingCounts(ServiceCollections.ResolveMatchmakingService());
             }
 
-            ServerSwitch.Render(__instance);
+            if (!Domain.Context.HostUi.OwnOverlays) ServerSwitch.Render(__instance);
 
             Monocle.Draw.SpriteBatch.End();
         }
@@ -435,7 +435,7 @@ namespace TF.EX.Patchs.Scene
         [HarmonyPatch("CallStateFunc")]
         public static void MainMenu_CallStateFunc_Postfix(MainMenu __instance, string name, MainMenu.MenuState state)
         {
-            if (state == MainMenu.MenuState.Rollcall)
+            if (state == MainMenu.MenuState.Rollcall && !Domain.Context.HostUi.OwnOverlays)
             {
                 HandleCopyCodeGuide(__instance, name);
                 HandleEditLobbyGuide(__instance, name);
