@@ -79,6 +79,25 @@ namespace TF.EX.Domain.CustomComponent
 
         private int shownQuestTower = -2;
 
+        /// <summary>Hyperfold's fork (user, 03/12: "clicking A on a selected level in a netplay lobby
+        /// should open the map, only seen by the lobby crowned player"): A on the level opens
+        /// TowerFall's own Versus map, on the lobby's tower; the lobby builder is the crowned
+        /// player's screen only. Not in a series (its towers are drawn) nor in co-op.</summary>
+        protected override void OnConfirm()
+        {
+            base.OnConfirm();
+
+            if (Utils.CoopLobby.IsCoop(ownLobby) || ownLobby.IsSeriesLobby || base.MainMenu == null || base.MainMenu.Transitioning)
+            {
+                return;
+            }
+
+            Context.LobbyBuilderContext.InMapPick = true;
+            Sounds.ui_click.Play();
+            base.MainMenu.FadeAction = MainMenu.GotoVersusLevelSelect;
+            base.MainMenu.State = TowerFall.MainMenu.MenuState.Fade;
+        }
+
         private void UpdateQuest()
         {
             var count = Utils.CoopLobby.TowerCount(ownLobby);

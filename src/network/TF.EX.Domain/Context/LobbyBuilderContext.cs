@@ -10,6 +10,14 @@ namespace TF.EX.Domain.Context
 
         public static bool IsEditing { get; private set; }
 
+        /// <summary>TowerFall's Variants screen is open from the lobby builder (its back returns to
+        /// the builder, which keeps the lobby being created or edited).</summary>
+        public static bool InVariants;
+
+        /// <summary>TowerFall's map is open from the lobby builder's level (A): a tower picked there
+        /// becomes the lobby's, and the map's back or pick returns to the builder.</summary>
+        public static bool InMapPick;
+
         private static int snapshotMaxPlayers;
         private static GameData snapshotGameData;
 

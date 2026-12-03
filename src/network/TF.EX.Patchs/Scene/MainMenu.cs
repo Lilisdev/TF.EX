@@ -88,6 +88,7 @@ namespace TF.EX.Patchs.Scene
         private static RankedMatchCard rankedCard;
         private static bool wasOnNetplayScreen;
         private static LobbyVarianText lobbyVarianText = null;
+        private static LobbyVariantsButton lobbyVariantsButton = null;
         private static List<VariantItem> variants = [];
         private static float variantsMaxY;
 
@@ -334,6 +335,27 @@ namespace TF.EX.Patchs.Scene
             }
         }
 
+        private static void SetLobbyBuilderGuides(MainMenu self)
+        {
+            if (self.ButtonGuideA == null || self.ButtonGuideB == null)
+            {
+                return;
+            }
+
+            self.ButtonGuideA.SetDetails(MenuButtonGuide.ButtonModes.Confirm, "SELECT");
+            self.ButtonGuideB.SetDetails(MenuButtonGuide.ButtonModes.Back, "CANCEL");
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(nameof(MainMenu.Begin))]
+        public static void MainMenu_Begin_Postfix(MainMenu __instance)
+        {
+            if (__instance.State.ToDomainModel() == Domain.Models.MenuState.LobbyBuilder)
+            {
+                SetLobbyBuilderGuides(__instance);
+            }
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch(MethodType.Constructor, [typeof(MainMenu.MenuState)])]
         public static void MainMenu_ctor()
@@ -435,6 +457,11 @@ namespace TF.EX.Patchs.Scene
         [HarmonyPatch("CallStateFunc")]
         public static void MainMenu_CallStateFunc_Postfix(MainMenu __instance, string name, MainMenu.MenuState state)
         {
+            if (state == MainMenu.MenuState.Variants && name == "Create" && Domain.Context.LobbyBuilderContext.InVariants)
+            {
+                __instance.BackState = Domain.Models.MenuState.LobbyBuilder.ToTFModel();
+            }
+
             if (state == MainMenu.MenuState.Rollcall)
             {
                 HandleCopyCodeGuide(__instance, name);
@@ -1599,7 +1626,9 @@ namespace TF.EX.Patchs.Scene
         {
             if (name == "Destroy")
             {
-                if (Domain.Context.LobbyBuilderContext.IsEditing)
+                // To TowerFall's Variants screen (LobbyVariantsButton): the lobby being created or
+                // edited stays as it is; the builder is made again on the way back.
+                if (Domain.Context.LobbyBuilderContext.IsEditing && !Domain.Context.LobbyBuilderContext.InVariants && !Domain.Context.LobbyBuilderContext.InMapPick)
                 {
                     var matchmakingService = ServiceCollections.ResolveMatchmakingService();
                     var lobby = matchmakingService.GetOwnLobby();
@@ -1651,11 +1680,21 @@ namespace TF.EX.Patchs.Scene
                     lobbyVarianText = null;
                 }
 
+                if (lobbyVariantsButton != null)
+                {
+                    lobbyVariantsButton.RemoveSelf();
+                    lobbyVariantsButton = null;
+                }
+
                 if (variants != null)
                 {
                     foreach (var variant in variants)
                     {
-                        variant.RemoveSelf();
+                        // Built for START's toggles, not shown since VARIANTS opens TowerFall's screen.
+                        if (variant.Scene != null)
+                        {
+                            variant.RemoveSelf();
+                        }
                     }
 
                     variants.Clear();
@@ -1710,15 +1749,14 @@ namespace TF.EX.Patchs.Scene
                 self.Add(lobbyHostRoleButton);
             }
 
-            lobbyVarianText = new LobbyVarianText(new Vector2(160f, 280f + roleRowGap), new Vector2(-120f, 165f));
-            self.Add(lobbyVarianText);
+            // Hyperfold's fork (user, 03/12): VARIANTS opens TowerFall's original Variants screen
+            // (the list is still built, not shown: START reads the toggles from it).
+            var cameFromVariants = Domain.Context.LobbyBuilderContext.InVariants;
+            Domain.Context.LobbyBuilderContext.InVariants = false;
+            lobbyVariantsButton = new LobbyVariantsButton(new Vector2(160f, 285f + roleRowGap), new Vector2(-120f, 165f));
+            self.Add(lobbyVariantsButton);
 
-            foreach (var variant in variants)
-            {
-                variant.Position.Y += 260 + roleRowGap;
-            }
-
-            self.MaxUICameraY = variantsMaxY + 290 + roleRowGap;
+            self.MaxUICameraY = 120f + roleRowGap;
 
             var dynMainMenu = DynamicData.For(self);
             dynMainMenu.Invoke("TweenBGCameraToY", 3);
@@ -1740,13 +1778,13 @@ namespace TF.EX.Patchs.Scene
                 aboveVariants = lobbyHostRoleButton;
             }
 
-            aboveVariants.DownItem = variants[0];
-            variants[0].UpItem = aboveVariants;
-            variants[1].UpItem = aboveVariants;
-            variants[2].UpItem = aboveVariants;
-            variants[3].UpItem = aboveVariants;
+            aboveVariants.DownItem = lobbyVariantsButton;
+            lobbyVariantsButton.UpItem = aboveVariants;
 
-            self.Add(variants);
+            if (cameFromVariants)
+            {
+                dynMainMenu.Set("ToStartSelected", lobbyVariantsButton);
+            }
 
             try
             {
@@ -1758,8 +1796,9 @@ namespace TF.EX.Patchs.Scene
                 createEntityButton.Add(createButton);
                 self.Add(createEntityButton);
 
-                self.ButtonGuideA.SetDetails(MenuButtonGuide.ButtonModes.Confirm, "VARIANT SELECT");
-                self.ButtonGuideB.SetDetails(MenuButtonGuide.ButtonModes.Back, "CANCEL");
+                // A new MainMenu (back from the map, LobbyMapPick) creates its state before its
+                // button guides exist: MainMenu_Begin_Postfix sets them then.
+                SetLobbyBuilderGuides(self);
             }
             catch (System.Exception ex)
             {
