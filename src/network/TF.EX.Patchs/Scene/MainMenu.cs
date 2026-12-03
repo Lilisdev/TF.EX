@@ -230,6 +230,12 @@ namespace TF.EX.Patchs.Scene
                 return;
             }
 
+            // A host with its own netplay UI shows neither EX's first-run tutorial nor its changelog.
+            if (Domain.Context.HostUi.OwnOverlays)
+            {
+                return;
+            }
+
             if (Tutorial.IsPending)
             {
                 value = Domain.Models.MenuState.Tutorial.ToTFModel();
