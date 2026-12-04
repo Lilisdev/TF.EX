@@ -25,6 +25,30 @@ namespace TF.EX.Domain.CustomComponent
         {
             base.Update();
 
+            coinSprite.Visible = !Utils.CoopLobby.IsCoop(ownLobby);
+
+            if (Utils.CoopLobby.IsCoop(ownLobby))
+            {
+                var difficulty = Utils.CoopLobby.Difficulty(ownLobby);
+                var last = Utils.CoopLobby.DifficultyCount(ownLobby) - 1;
+                if (base.Selected && MenuInput.Right && difficulty < last)
+                {
+                    Sounds.ui_move2.Play();
+                    ownLobby.GameData.MatchLength = difficulty + 1;
+                    base.OnConfirm();
+                }
+                else if (base.Selected && MenuInput.Left && difficulty > 0)
+                {
+                    Sounds.ui_move2.Play();
+                    ownLobby.GameData.MatchLength = difficulty - 1;
+                    base.OnConfirm();
+                }
+
+                DrawLeft = Utils.CoopLobby.Difficulty(ownLobby) > 0;
+                DrawRight = Utils.CoopLobby.Difficulty(ownLobby) < last;
+                return;
+            }
+
             if (base.Selected)
             {
                 var matchLength = (MatchSettings.MatchLengths)ownLobby.GameData.MatchLength;
@@ -55,6 +79,15 @@ namespace TF.EX.Domain.CustomComponent
 
         public override void Render()
         {
+            if (Utils.CoopLobby.IsCoop(ownLobby))
+            {
+                Draw.OutlineTextCentered(TFGame.Font, "DIFFICULTY", Position + new Vector2(0f, -6f), base.DrawColor, 2f);
+                Draw.OutlineTextCentered(TFGame.Font, Utils.CoopLobby.DifficultyName(ownLobby), Position + new Vector2(0f, 6f),
+                    Utils.CoopLobby.Difficulty(ownLobby) == 0 ? base.DrawColor : Utils.CoopLobby.DifficultyColor(ownLobby), 1f);
+                base.Render();
+                return;
+            }
+
             Sprite<int> sprite;
 
             sprite = coinSprite;

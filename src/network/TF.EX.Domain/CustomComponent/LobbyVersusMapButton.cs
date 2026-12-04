@@ -25,6 +25,12 @@ namespace TF.EX.Domain.CustomComponent
         {
             base.Update();
 
+            if (Utils.CoopLobby.IsCoop(ownLobby))
+            {
+                UpdateQuest();
+                return;
+            }
+
             if (ownLobby.IsSeriesLobby)
             {
                 ownLobby.GameData.MapId = -1;
@@ -65,9 +71,60 @@ namespace TF.EX.Domain.CustomComponent
                 }
             }
 
+            shownQuestTower = -2;
             UpdateMapIcon();
             UpdateTitle();
             UpdateSide();
+        }
+
+        private int shownQuestTower = -2;
+
+        private void UpdateQuest()
+        {
+            var count = Utils.CoopLobby.TowerCount(ownLobby);
+            var id = Utils.CoopLobby.Tower(ownLobby);
+
+            if (base.Selected)
+            {
+                if (MenuInput.Right && id < count - 1)
+                {
+                    id++;
+                    Sounds.ui_move2.Play();
+                    base.OnConfirm();
+                }
+                else if (MenuInput.Left && id > 0)
+                {
+                    id--;
+                    Sounds.ui_move2.Play();
+                    base.OnConfirm();
+                }
+            }
+
+            ownLobby.GameData.MapId = id;
+            DrawLeft = id > 0;
+            DrawRight = id < count - 1;
+
+            var shown = id + (Utils.CoopLobby.IsDarkWorld(ownLobby) ? 1000 : 0);
+            if (shownQuestTower == shown)
+            {
+                return;
+            }
+
+            shownQuestTower = shown;
+            RemoveComponents();
+            var imgs = Utils.CoopLobby.TowerGraphics(ownLobby, id);
+            block = imgs[0];
+            icon = imgs[1];
+            Add(block);
+            Add(icon);
+            _title = new OutlineText(TFGame.Font, Utils.CoopLobby.TowerName(ownLobby, id))
+            {
+                Scale = Vector2.One * 2f,
+                Color = base.DrawColor,
+                OutlineColor = Color.Black
+            };
+            _title.Position.Y += 20;
+            Add(_title);
         }
 
         private void UpdateSide()

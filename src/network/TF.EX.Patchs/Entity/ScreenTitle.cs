@@ -33,6 +33,14 @@ namespace TF.EX.Patchs.Entity
                 return false;
             }
 
+            if (currentState == Domain.Models.MenuState.QuickPlaySearch && Domain.Context.HostUi.OwnOverlays)
+            {
+                // The host draws its own search screen and title.
+                Traverse.Create(__instance).Field("targetTexture").SetValue(null);
+
+                return false;
+            }
+
             if (currentState == Domain.Models.MenuState.ReplaysBrowser
                 || currentState == Domain.Models.MenuState.LobbyBrowser
                 || currentState == Domain.Models.MenuState.LobbyBuilder

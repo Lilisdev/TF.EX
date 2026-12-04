@@ -32,7 +32,7 @@ namespace TF.EX.Domain.Services
         private Task _skinBundleSendQueue = Task.CompletedTask;
         private HashSet<string> _skinKnownPeers = [];
 
-        private ClientWebSocket _webSocket;
+        private MmSocket _webSocket;
         private byte[] _buffer = new byte[1056];
 
         private ICollection<Lobby> _lobbies = null;
@@ -118,7 +118,7 @@ namespace TF.EX.Domain.Services
             ISkinStreamService skinStreamService,
             ILogger logger)
         {
-            _webSocket = new ClientWebSocket();
+            _webSocket = new MmSocket();
             _netplayManager = netplayManager;
             cancellationToken = cancellationTokenSource.Token;
             _logger = logger;
@@ -1033,6 +1033,14 @@ namespace TF.EX.Domain.Services
 
                         _inputService.EnableAllControllers();
                         Sounds.ui_click.Play();
+
+                        if (Utils.CoopLobby.IsCoop(ownLobby) && Utils.CoopLobby.Restart != null)
+                        {
+                            // Co-op (Hyperfold's fork): everyone chose RESTART, the same tower again.
+                            Utils.CoopLobby.Restart();
+                            return;
+                        }
+
                         Engine.Instance.Scene = new MapScene(MainMenu.RollcallModes.Versus);
                         (TFGame.Instance.Scene as Level).Session.MatchSettings.LevelSystem.Dispose();
                     }
@@ -1603,7 +1611,11 @@ namespace TF.EX.Domain.Services
 
             if (lobby.GameData.MapId != previous.GameData.MapId)
             {
-                if (lobby.GameData.MapId >= 0 && lobby.GameData.MapId < TowerFall.GameData.VersusTowers.Count)
+                if (Utils.CoopLobby.IsCoop(lobby))
+                {
+                    LobbyUpdateFeed.Push(Utils.CoopLobby.TowerName(lobby, lobby.GameData.MapId), null, NeutralTint);
+                }
+                else if (lobby.GameData.MapId >= 0 && lobby.GameData.MapId < TowerFall.GameData.VersusTowers.Count)
                 {
                     var theme = TowerFall.GameData.VersusTowers[lobby.GameData.MapId].Theme;
 
@@ -1643,6 +1655,8 @@ namespace TF.EX.Domain.Services
                 TowerFall.Modes.LastManStanding => "LAST MAN STANDING",
                 TowerFall.Modes.HeadHunters => "HEADHUNTERS",
                 TowerFall.Modes.TeamDeathmatch => "TEAM DEATHMATCH",
+                TowerFall.Modes.Quest => "QUEST (CO-OP)",
+                TowerFall.Modes.DarkWorld => "DARK WORLD (CO-OP)",
                 _ => ((TowerFall.Modes)mode).ToString().ToUpperInvariant(),
             };
         }
@@ -1915,22 +1929,36 @@ namespace TF.EX.Domain.Services
             cancellationTokenSource.Cancel();
             cancellationTokenSource = new CancellationTokenSource();
             cancellationToken = cancellationTokenSource.Token;
-            _webSocket = new ClientWebSocket();
+            // In the browser the old socket lives on the page: close it there (MmSocket.Release).
+            _webSocket.Release();
+            _webSocket = new MmSocket();
         }
 
-        private bool EnsureConnection()
+        /// <summary>
+        /// Reconnects when the socket dropped. Hyperfold's fork: ConnectToServerAndListen blocks
+        /// until the socket opens, and these requests are started from the game thread; in the
+        /// browser, blocking the game thread on a WebSocket never returns (the page froze when a
+        /// lobby was created after the connection had dropped). The connection now runs on a
+        /// worker and the request waits for it without blocking its caller.
+        /// </summary>
+        private async Task<bool> EnsureConnection()
         {
-            if (_webSocket.State == WebSocketState.Closed || _webSocket.State == WebSocketState.Aborted)
+            if (_webSocket.State == WebSocketState.Open)
             {
-                Close();
+                return true;
             }
 
-            if (_webSocket.State != WebSocketState.Open)
-            {
-                return ConnectToServerAndListen();
-            }
+            await Task.Yield();
 
-            return true;
+            return await Task.Run(() =>
+            {
+                if (_webSocket.State == WebSocketState.Closed || _webSocket.State == WebSocketState.Aborted)
+                {
+                    Close();
+                }
+
+                return _webSocket.State == WebSocketState.Open || ConnectToServerAndListen();
+            });
         }
 
         public void DisconnectFromServer()
@@ -2098,7 +2126,7 @@ namespace TF.EX.Domain.Services
             onResult[$"{actionName}-success"] = onSuccess == null ? null : () => RunOnGameThread(onSuccess);
             onResult[$"{actionName}-fail"] = onFail == null ? null : () => RunOnGameThread(onFail);
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 RunOnGameThread(onFail);
                 return;
@@ -2204,7 +2232,7 @@ namespace TF.EX.Domain.Services
             searchingStandardCount = 0;
             searchingWideCount = 0;
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 if (onFail != null)
                 {
@@ -2241,7 +2269,7 @@ namespace TF.EX.Domain.Services
             searchingStandardCount = 0;
             searchingWideCount = 0;
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 onRankedFailed?.Invoke("Cannot reach the server");
                 return;
@@ -2389,7 +2417,7 @@ namespace TF.EX.Domain.Services
 
             onLeaderboard = onResult == null ? null : data => RunOnGameThread(() => onResult(data));
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 onLeaderboard = null;
 
@@ -2409,7 +2437,7 @@ namespace TF.EX.Domain.Services
             pendingProfileRank = rank;
             onPlayerProfile = onResult == null ? null : profile => RunOnGameThread(() => onResult(profile));
 
-            if (!EnsureConnection())
+            if (!await EnsureConnection())
             {
                 onPlayerProfile = null;
 
@@ -2490,12 +2518,18 @@ namespace TF.EX.Domain.Services
         {
             var own = GetOwnPlayer();
 
-            if (own == null || !EnsureConnection())
+            if (own == null)
             {
                 return;
             }
 
-            _ = SendUpdatePlayer(own);
+            _ = Task.Run(async () =>
+            {
+                if (await EnsureConnection())
+                {
+                    await SendUpdatePlayer(own);
+                }
+            });
         }
 
         public async Task LeaveLobby(Action onSucess, Action onFail)
@@ -2695,6 +2729,26 @@ namespace TF.EX.Domain.Services
             {
                 pendingRollcallLobby = ownLobby;
             }
+        }
+
+        /// <summary>
+        /// Co-op (Hyperfold's fork): the run ended (game over or tower complete). Opens the
+        /// server's end-of-game vote like a Versus match end, without a winner (no ranking report).
+        /// </summary>
+        public void NotifyCoopEnded()
+        {
+            if (ownLobby.IsEmpty || isMatchEndReported)
+            {
+                return;
+            }
+
+            isMatchEndReported = true;
+
+            Task.Run(async () =>
+            {
+                var message = new MatchEndedMessage { MatchEnded = new MatchEnded { Frame = ExFlags.CurrentFrame } };
+                await Send(MessagePackSerializer.ConvertToJson(MessagePackSerializer.Serialize(message)));
+            });
         }
 
         public void NotifyMatchEnded(int winnerSeat, IList<int> scores, IList<SeatStats> stats, int? tower)
