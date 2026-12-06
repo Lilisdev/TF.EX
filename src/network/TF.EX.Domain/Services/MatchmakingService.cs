@@ -561,6 +561,27 @@ namespace TF.EX.Domain.Services
             await Send(message);
         }
 
+        private void SendHostControl<T>(T message)
+        {
+            _ = Task.Run(async () =>
+            {
+                if (await EnsureConnection())
+                {
+                    var bytes = MessagePackSerializer.Serialize(message);
+                    await Send(MessagePackSerializer.ConvertToJson(bytes));
+                }
+            });
+        }
+
+        public void SetHostEditing(bool editing) =>
+            SendHostControl(new SetHostEditingMessage { SetHostEditing = new SetHostEditing { Editing = editing } });
+
+        public void SetSeatClosed(int seat, bool closed) =>
+            SendHostControl(new SetSeatClosedMessage { SetSeatClosed = new SetSeatClosed { Seat = seat, Closed = closed } });
+
+        public void KickSeat(int seat) =>
+            SendHostControl(new KickSeatMessage { KickSeat = new KickSeat { Seat = seat } });
+
         private async Task SendPeerMeasured(string roomPeerId)
         {
             var peerMeasuredMessage = new PeerMeasuredMessage
@@ -2200,6 +2221,9 @@ namespace TF.EX.Domain.Services
                 IsCheckingConnections = lobby.IsCheckingConnections,
                 IsReportEnabled = lobby.IsReportEnabled,
                 RankedSeats = lobby.RankedSeats,
+                // Hyperfold servers (kept here: this copy is what the game reads).
+                HostEditing = lobby.HostEditing,
+                ClosedSeats = lobby.ClosedSeats ?? [],
             };
         }
 

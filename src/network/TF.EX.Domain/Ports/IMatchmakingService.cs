@@ -51,6 +51,15 @@ namespace TF.EX.Domain.Ports
 
         Task UpdatePlayer(Player player, Action onSucess, Action onFail);
         void PublishInputDelay();
+
+        /// <summary>Hyperfold servers: tell the lobby the host opened (true) or left (false) its settings.</summary>
+        void SetHostEditing(bool editing);
+
+        /// <summary>Hyperfold servers: the host closes or reopens an empty seat.</summary>
+        void SetSeatClosed(int seat, bool closed);
+
+        /// <summary>Hyperfold servers: the host sends away the device on a seat.</summary>
+        void KickSeat(int seat);
         Task UpdateLobbySettings(int maxPlayers, GameData gameData, ICollection<CustomMod> mods);
         bool CanEditLobbySettings();
         void RequestRollcallReconcile();
