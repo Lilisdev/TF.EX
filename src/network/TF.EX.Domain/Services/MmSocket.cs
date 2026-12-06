@@ -107,7 +107,10 @@ namespace TF.EX.Domain.Services
                 if (kind == 2) { pending = poll.AsSpan(0, n).ToArray(); pendingAt = 0; break; }
                 if (kind == 3) { Drop(n); return new WebSocketReceiveResult(0, WebSocketMessageType.Close, true, CloseStatus, CloseStatusDescription); }
                 if (kind == 4) continue;
-                await Task.Delay(5, token);
+                // Not Task.Delay: in the browser runtime its timer stopped firing once a peer joined
+                // the lobby (06/12): this loop went quiet, the server's keep-alives went unanswered
+                // and it dropped the lobby leader 18 s later. This loop owns its worker thread.
+                Thread.Sleep(5);
             }
             int count = Math.Min(buffer.Count, pending.Length - pendingAt);
             Array.Copy(pending, pendingAt, buffer.Array, buffer.Offset, count);
