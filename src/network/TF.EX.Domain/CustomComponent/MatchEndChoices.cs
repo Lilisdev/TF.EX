@@ -56,6 +56,15 @@ namespace TF.EX.Domain.CustomComponent
             }
 
             var secondsLeft = Math.Max(0, (int)Math.Ceiling((deadline - DateTime.UtcNow).TotalSeconds));
+
+            if (Context.HostUi.DrawEndChoices != null)
+            {
+                Context.HostUi.DrawEndChoices(secondsLeft,
+                    statuses.Select(status => (status.Seat, string.IsNullOrEmpty(status.Choice) ? "" : Describe(status.Choice))).ToArray(),
+                    ServiceCollections.ResolveMatchmakingService().IsSpectator());
+                return;
+            }
+
             var left = LeftEdge();
 
             DrawOutlined($"PICK IN {secondsLeft}", new Vector2(left, TOP), secondsLeft <= 5 ? Color.Red : Color.White);

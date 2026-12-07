@@ -1,0 +1,23 @@
+namespace TF.EX.Domain.Context
+{
+    /// <summary>Set by a host that draws its own netplay UI (Hyperfold): TF.EX keeps its logic
+    /// and its screens, but skips the overlays it draws on TowerFall's screens (lobby input
+    /// delay advisor, server label, EDIT LOBBY / COPY CODE guides, first-run tutorial and changelog, the Quick Play search's loader, title and counts). Default: TF.EX draws them.</summary>
+    public static class HostUi
+    {
+        public static bool OwnOverlays;
+
+        /// <summary>Draws EX's in-game pause (title, options, selected index, footer) in the host's
+        /// style, instead of EX's black box; EX keeps its input and actions. Null: EX draws it.</summary>
+        public static System.Action<string, string[], int, string> DrawPause;
+
+        /// <summary>Draws EX's end-of-match vote (seconds left; per seat: seat index and its choice,
+        /// "" while undecided; whether the local player only spectates) in the host's style.
+        /// Null: EX draws it.</summary>
+        public static System.Action<int, (int Seat, string Choice)[], bool> DrawEndChoices;
+
+        /// <summary>Draws one of EX's notifications (text, top-left corner of its bubble) in the host's
+        /// style. Null: EX draws its speech bubble.</summary>
+        public static System.Action<string, Microsoft.Xna.Framework.Vector2> DrawNotification;
+    }
+}

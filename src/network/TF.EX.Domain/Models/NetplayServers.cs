@@ -37,6 +37,28 @@ namespace TF.EX.Domain.Models
             return list[(index + 1) % list.Count];
         }
 
+        /// <summary>
+        /// The servers where co-op (Quest) lobbies may be published: TFEX_COOP_SERVERS, URLs
+        /// separated by ';'. Without it, no co-op online (TF.EX's own behaviour).
+        /// </summary>
+        public static IReadOnlyList<string> CoopServers => coopServers ??= (Environment.GetEnvironmentVariable("TFEX_COOP_SERVERS") ?? "")
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(url => url.TrimEnd('/'))
+            .ToList();
+
+        private static List<string> coopServers;
+
+        public static bool HasCoop => CoopServers.Count > 0;
+
+        public static bool IsCoopServer => CoopServers.Any(url => Same(url, NetplayPreferences.Server));
+
+        /// <summary>The co-op server to publish on: the current one if allowed, else the first.</summary>
+        public static NetplayServer CoopServer()
+        {
+            var url = IsCoopServer ? NetplayPreferences.Server : CoopServers[0];
+            return Choices.FirstOrDefault(server => Same(server.Url, url)) ?? new NetplayServer { Name = "CO-OP", Url = url };
+        }
+
         public static void Select(NetplayServer server)
         {
             NetplayPreferences.Server = server.Url;
