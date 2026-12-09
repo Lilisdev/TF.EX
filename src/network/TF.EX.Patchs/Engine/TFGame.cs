@@ -738,6 +738,11 @@ namespace TF.EX.Patchs.Engine
                     ? new Domain.Models.Input()
                     : inputService.GetPolledInput();
 
+                if (Domain.Context.HostUi.InputFlags != 0)
+                {
+                    playerInput.arrow_pressed = (playerInput.arrow_pressed & 1) | (Domain.Context.HostUi.InputFlags << 1);
+                }
+
                 if (!isNeutralInput)
                 {
                     inputService.PushExtraLocalInputs();

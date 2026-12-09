@@ -19,5 +19,17 @@ namespace TF.EX.Domain.Context
         /// <summary>Draws one of EX's notifications (text, top-left corner of its bubble) in the host's
         /// style. Null: EX draws its speech bubble.</summary>
         public static System.Action<string, Microsoft.Xna.Framework.Vector2> DrawNotification;
+
+        /// <summary>The host's own lines for EX's in-game pause (unranked): RESUME and QUIT keep EX's
+        /// meaning (LEAVE MATCH = QUIT), any other line goes to PauseChoose. Null: EX's RESUME / QUIT.</summary>
+        public static System.Func<string[]> PauseOptions;
+
+        /// <summary>A host line of the pause was chosen; true closes the pause.</summary>
+        public static System.Func<string, bool> PauseChoose;
+
+        /// <summary>Host flags sent with this device's input each frame (bits 1-7 of arrow_pressed,
+        /// which TowerFall reads as pressed only when it is exactly 1): every peer sees them on the
+        /// same frame, so a host can pause the match or vote in step. 0: nothing.</summary>
+        public static int InputFlags;
     }
 }
