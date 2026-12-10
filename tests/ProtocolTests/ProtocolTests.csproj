@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Conformance test of TF.EX's own WebSocket models against the shared TF.Net examples
+	     (protocol/examples). Build: dotnet run -p:ModLoaderPath=<dir with TowerFall.Patch.dll, FNA.dll, ...>
+	     (TF.EX.Domain needs the game's reference assemblies to compile; nothing of the game is run). -->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+		<ModEnablePublish>false</ModEnablePublish>
+		<ModEnableZip>false</ModEnableZip>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Brings the game's reference assemblies (TowerFall.Patch, FNA) from $(ModLoaderPath), as in TF.EX's projects. -->
+		<PackageReference Include="FortRise.Configuration" Version="1.5.6" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\network\TF.EX.Domain\TF.EX.Domain.csproj" />
+	</ItemGroup>
+
+	<!-- Same as src/tests/TF.EX.Utils: the models' TowerFall/FNA defaults load the game's reference
+	     assemblies at run time; copied into the build output only, never into the repository. -->
+	<Target Name="CopyTowerFallForReflection" AfterTargets="Build">
+		<Copy SourceFiles="@(ReferencePath)" DestinationFiles="$(OutDir)TowerFall.dll" SkipUnchangedFiles="true"
+		      Condition="'%(Filename)' == 'TowerFall.Patch'" />
+		<Copy SourceFiles="@(ReferencePath)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true"
+		      Condition="'%(Filename)' == 'FNA'" />
+	</Target>
+
+</Project>
