@@ -60,7 +60,9 @@ public sealed record HelloAck
 /// <summary>v1 server form of StartLobby: v0 clients read only the tag.</summary>
 public sealed record StartLobby
 {
-    [JsonPropertyName("agreement")] public SessionAgreement? Agreement { get; init; }
+    [JsonPropertyName("agreement")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SessionAgreement? Agreement { get; init; }
 }
 
 /// <summary>v1 field on the v0 Player (PascalCase like its carrier).</summary>

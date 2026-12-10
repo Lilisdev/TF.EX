@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- TF.Net's own checks: dependency rule (BCL only), protocol/vectors, v0/v1 examples through TF.Net's records.
+	     No game reference: builds and runs anywhere.
+	     Usage: dotnet bin/Release/net10.0/TF.Net.Tests.dll protocol-dir repo-root -->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\tfnet\TF.Net\TF.Net.csproj" />
+		<ProjectReference Include="..\..\src\tfnet\TF.Net.Api\TF.Net.Api.csproj" />
+	</ItemGroup>
+
+</Project>
