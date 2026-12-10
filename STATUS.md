@@ -5,8 +5,8 @@
 - [done] src/tfnet/TF.Net.Api + TF.Net: records/interfaces (NetModDeclaration/Kind/StateExtension, SessionAgreement/NetConfig, StateSchema, digest contract, desync state machine, v1 messages); BCL only
 - [done] Dependency test (tests/TF.Net.Tests) (System.Reflection.Metadata): only System.*/netstandard/mscorlib/TF.Net.Api
 - [done] protocol/vectors v1 + rules in protocol.md §10.5/§11.2/§11.4: Python reference (--check), C# TF.Net.Tests 315/0, Rust mm-tfnet 100/100 (9 new protocol_vectors), negative checks fail as expected (mm-tfnet 6f6a6d1) (NetConfig/schema/DLL-set hash, digest sample, desync transitions) + rules in protocol.md; C# tests; Rust test in /tmp/mm-tfnet (protocol/ identical copy)
-- [doing] src/tfnet/TF.Net.TfEx adapter v0 (Lobby/CustomMod/Player/MatchEnded) <-> TF.Net records, round-trip tests vs protocol/examples v0; TF.EX untouched
-- [todo] WIP commits in both worktrees (no push), final report
+- [done] src/tfnet/TF.Net.TfEx adapter (TfExV0) + tests/TF.Net.TfEx.Tests: 42 round trips over 11 TF.EX classes, 0 failures (negative check fails as expected); ProtocolTests still 75/0; TF.EX sources untouched (git diff empty)
+- [doing] WIP commits in both worktrees (no push), final report
 
 Plan (M2): net10.0 like TF.EX. TF.Net.Api = declarations (NetModKind, NetModDeclaration, StateExtension,
 NetMods, [assembly: NetplayMod]) + IGameStateHost contract. TF.Net = v0 records (Lobby/Player/CustomMod/MatchEnded),

@@ -82,8 +82,8 @@ bake).
    FortRise; default is no.
 2. TF.EX, TF.State, Hyperfold.Inner, the servers depend on TF.Net (C#) or on `tfnet-protocol`
    (Rust, JS). **Never the reverse.**
-3. Check (to add with the first TF.Net project, M2): a test in `tests/ProtocolTests` (or its
-   successor) that loads `TF.Net.Api.dll` and `TF.Net.dll` with
+3. Check (done in M2: `tests/TF.Net.Tests/DependencyTests.cs`, which also checks the csproj
+   files and that the rule catches a real forbidden reference): a test that loads `TF.Net.Api.dll` and `TF.Net.dll` with
    `System.Reflection.Metadata` and fails on any `AssemblyReference` whose name is not in
    `{System.*, netstandard, mscorlib, TF.Net.Api}`:
 
@@ -100,6 +100,16 @@ bake).
    see its `.targets`).
 
 ## 4. What moves out of TF.EX first (no behaviour change)
+
+State after M2 (branch `tfnet-m1`): `src/tfnet/TF.Net.Api` (declarations: `NetModKind`,
+`NetModDeclaration`, `StateExtension`/`StateField`/`StateRole`, `NetMods`, `[assembly: NetplayMod]`,
+`IGameStateHost`), `src/tfnet/TF.Net` (v0 lobby/match records, v1 and TFN messages, `SessionAgreement`
++ `AgreementHash`/`DllSet`/`AgreementMods`, `StateSchema`/`StateSchemaHash`, `DigestWriter` + `XxHash64`,
+`DesyncStateMachine`), both net10.0 like TF.EX and BCL only; `src/tfnet/TF.Net.TfEx` (adapter
+`TfExV0`: TF.EX's Lobby/Player/GameData/CustomMod/Series/RankedSeat/MatchEnded and the message bodies
+that carry them ⇄ TF.Net v0 records). TF.EX's sources and solution are unchanged; the new projects
+are built by path. Tests: `tests/TF.Net.Tests` (no game reference) and `tests/TF.Net.TfEx.Tests`
+(needs the game's reference assemblies, as `tests/ProtocolTests`).
 
 Order follows the compatibility rule of `docs/protocol.md` §14: **TF.Net first, as definitions +
 an adapter over unmodified TF.EX; TF.EX refactor only afterwards.**
