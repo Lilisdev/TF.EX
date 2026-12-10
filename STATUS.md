@@ -4,8 +4,8 @@
 - [done] Read protocol.md / tfnet-module.md / state-size.md / PROPOSAL 2.2+5
 - [done] src/tfnet/TF.Net.Api + TF.Net: records/interfaces (NetModDeclaration/Kind/StateExtension, SessionAgreement/NetConfig, StateSchema, digest contract, desync state machine, v1 messages); BCL only
 - [done] Dependency test (tests/TF.Net.Tests) (System.Reflection.Metadata): only System.*/netstandard/mscorlib/TF.Net.Api
-- [doing] protocol/vectors v1 (C# 315 checks pass, negative check fails as expected; Rust + protocol.md rules next) (NetConfig/schema/DLL-set hash, digest sample, desync transitions) + rules in protocol.md; C# tests; Rust test in /tmp/mm-tfnet (protocol/ identical copy)
-- [todo] src/tfnet/TF.Net.TfEx adapter v0 (Lobby/CustomMod/Player/MatchEnded) <-> TF.Net records, round-trip tests vs protocol/examples v0; TF.EX untouched
+- [done] protocol/vectors v1 + rules in protocol.md §10.5/§11.2/§11.4: Python reference (--check), C# TF.Net.Tests 315/0, Rust mm-tfnet 100/100 (9 new protocol_vectors), negative checks fail as expected (mm-tfnet 6f6a6d1) (NetConfig/schema/DLL-set hash, digest sample, desync transitions) + rules in protocol.md; C# tests; Rust test in /tmp/mm-tfnet (protocol/ identical copy)
+- [doing] src/tfnet/TF.Net.TfEx adapter v0 (Lobby/CustomMod/Player/MatchEnded) <-> TF.Net records, round-trip tests vs protocol/examples v0; TF.EX untouched
 - [todo] WIP commits in both worktrees (no push), final report
 
 Plan (M2): net10.0 like TF.EX. TF.Net.Api = declarations (NetModKind, NetModDeclaration, StateExtension,
