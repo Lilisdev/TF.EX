@@ -52,6 +52,8 @@ protocol/
     v1/peer.json             TFN envelope (proposed)
   examples/                  one JSON file per message case, plus manifest.json
   conformance/validate_examples.py   checks every example against its schema
+  conformance/generate_vectors.py    reference implementation of the v1 hash/digest/desync rules
+  vectors/                   v1 test vectors (10.5, 11.2, 11.4), checked by TF.Net and the server
 ```
 
 `manifest.json` lists every example with its `direction`, its `version`, the server flavour
@@ -459,10 +461,8 @@ ticks = 1, otherwise 15; delay AUTO = 0 without another device (bots run on the 
 `clamp(ceil(max(ping, 30) / 2 / (1000/60)) + 1, 1, 8)`. The agreement never contains AUTO.
 `input_delay_ms = round(input_delay_frames × 1000 / game_fps)`.
 
-**Canonical hash.** The JSON is written with keys sorted and no spaces, integers as integers, and
-no floats. The hash is `"sha256:" + lowercase hex`, and each part hash is computed the same way
-over the part alone. Test vectors go in `protocol/examples/v1` (the hash values in the current
-examples are placeholders: **open item**).
+**Canonical hash.** See 10.5 for the exact rules. Vectors: `protocol/vectors/agreement.json`,
+`netconfig.json`, `canonical-json.json`. The v1 agreement examples carry these real hashes.
 
 ### 10.2 Handshake
 
@@ -514,8 +514,9 @@ mod.**
   allowlist is part of `tfnet-protocol`.
 - **Entry.** `{name, version, sha256}`. `sha256` is the hash of the file bytes. If no file is
   available, the MVID is used.
-- **Field.** `dlls.set` = SHA-256 over the entries sorted by name, as `name:version:sha256\n`
-  lines. Only the set hash and the count travel in the agreement. The per-DLL list
+- **Field.** `dlls.set` = SHA-256 over the **distinct** lines `name:version:sha256\n` (UTF-8),
+  sorted by code point, concatenated; `count` = number of distinct lines. `sha256` is lowercase hex,
+  or `mvid:` + the MVID GUID without a file. Vectors: `protocol/vectors/dll-set.json`. Only the set hash and the count travel in the agreement. The per-DLL list
   (`AgreementDetail`, [ex](../protocol/examples/v1/client/AgreementDetail.json)) is sent only after
   a mismatch so that the server or host can compute the diff, which comes back in
   `AgreementMismatch{reason:"DLL_MISMATCH", diff}`.
@@ -524,6 +525,39 @@ mod.**
   `{path,size,sha256}`). AOT-compiled and JIT desktop builds of the same DLL hash the same
   source file. Whether they *simulate* the same way is decided by `platform` (13.A), not by the
   DLL hash.
+
+### 10.5 Hash rules (v1, with test vectors)
+
+These rules are implemented three times and pinned by `protocol/vectors/*.json`: the reference
+generator `protocol/conformance/generate_vectors.py` (Python standard library), TF.Net
+(`src/tfnet/TF.Net`, checked by `tests/TF.Net.Tests`), and the matchmaking server's test
+(`mm-tfnet/src/protocol_vectors.rs`). `generate_vectors.py --check` fails if a vector file differs.
+
+1. **Canonical JSON.** Object keys sorted by Unicode code point (= UTF-8 byte order; not UTF-16
+   order), no whitespace, a key appears once. Numbers are integers only, |n| ≤ 2^53−1, written
+   without fraction, exponent or leading `+`; any float or out-of-range integer is refused.
+   Strings are UTF-8; only `"` `\\` and the control characters below U+0020 are escaped, as
+   `\" \\ \b \f \n \r \t` or `\u00xx` (lowercase hex). Everything else, `/` and non-ASCII
+   included, is written as is. `true`, `false`, `null` as usual.
+2. **Hash.** `"sha256:" + lowercase hex` of SHA-256 over the canonical UTF-8 bytes.
+3. **Agreement hash.** The agreement without its `hash` member, after sorting its unordered sets
+   by code point: `mods` by `id`, `state_schema.extensions` by `id`, `rng.streams` by `name`,
+   `content.dlc`. Every other list keeps its order. Members are those of
+   `schema/v1/agreement.json`; a missing optional member is absent (not `null`).
+4. **Part hashes** (TFN `Agreement.parts`): `net`, `mods`, `content`, `rng`, `platform` = hash of
+   that member (after the sorting of rule 3); `state_schema` = `state_schema.hash`; `dlls` =
+   `dlls.set`.
+5. **NetConfig hash** = hash of the `net` object; all values resolved (no AUTO),
+   `input_delay_ms = round_half_away(input_delay_frames × 1000 / game_fps)`.
+6. **Mod settings** = hash of the mod's `MatchSettings` as an object of strings (`{}` when it
+   has none: `sha256:44136fa3…`).
+7. **State schema**: an extension declaration is `{"id": "{mod id}/{key}", "version": integer,
+   "fields": [{"name", "type", "role"[, "of"]}] | null}`; its `hash` = hash of that object.
+   `state_schema.hash` = hash of `{"base": base, "extensions": [{id, version, hash}] sorted by id}`.
+   A mod's `schema_ext` = hash of its own `[{id, version, hash}]` sorted by id, `null` without
+   extensions. Field types: `bool int32 uint32 int64 uint64 float double string bytes vector2 list
+   struct`; roles: `gameplay cosmetic bookkeeping`.
+8. **DLL set**: 10.4.
 
 ---
 
@@ -555,17 +589,27 @@ sorted extensions.
 
 ### 11.2 Digest definition
 
-- **Light digest** (every `digest_interval` frames, default 60 = 1 s): xxHash64, seed 0, over the
-  `gameplay` fields of the schema, taken in schema order. Each value is written little-endian
-  (bool as 1 byte, int32/uint32 as 4, int64 as 8, float/double by IEEE bits with `-0.0`
-  normalized to `+0.0`, strings as UTF-8 with a 4-byte length). Collections are written as count
-  + elements, and entities are sorted by their stable order in the capture. The field list is in
-  `docs/state-size.md` §3.
-- **Full digest** (end of round, end of match, after a resync): xxHash64 of the captured snapshot
-  bytes (MessagePack + LZ4). It replaces today's SHA-256 `checksum` in `MatchEnded`.
-- **Test vectors** go in `protocol/examples/v1/digest-*.json`, with a hand-built `GameState` and
-  its expected light digest. **Open item:** they need a reference implementation in TF.State, and
-  none were written in M1.
+- **Light digest** (every `digest_interval` frames, default 60 = 1 s): xxHash64 (XXH64), seed 0,
+  over the `gameplay` fields of the schema, struct by struct in schema field order, starting at
+  the root. Encoding, all little-endian:
+  - `bool` 1 byte (0/1); `int32`/`uint32` 4 bytes; `int64`/`uint64` 8 bytes;
+  - `float`/`double` by IEEE bits, `-0.0` written as `+0.0`, every NaN as the quiet NaN
+    (`0x7FC00000` / `0x7FF8000000000000`); `vector2` = two floats (x, y);
+  - `string` = uint32 byte length + UTF-8; `bytes` = uint32 length + bytes (an opaque mod
+    extension is a `bytes` field); a null string/bytes/list = length `0xFFFFFFFF`;
+  - `list` = uint32 count + elements (entities in their stable capture order);
+  - `struct` (nested, nullable) = 1 presence byte (0 = null, then nothing) + its gameplay fields;
+  - cosmetic and bookkeeping fields write nothing, at any depth (a cosmetic struct is skipped whole).
+  The field list of schema v0 is in `docs/state-size.md` §3. TF.Net's `DigestWriter` fixes this
+  encoding; TF.State writes the live values with it.
+- **Full digest** (end of round, end of match, after a resync): xxHash64, seed 0, of the captured
+  snapshot bytes (MessagePack + LZ4). It replaces today's SHA-256 `checksum` in `MatchEnded`, as
+  `"full:" + 16 hex digits`.
+- **Digests on the wire**: 16 lowercase hex digits.
+- **Test vectors**: `protocol/vectors/digest.json`: XXH64 reference values, and a small sample
+  schema (every type, nested and null structs, a cosmetic struct, a null list) with four sample
+  states, their encoded bytes and their digests (a cosmetic-only change keeps the digest). The
+  real `TF.State/0` field list and a vector over a real `GameState` remain to do in TF.State.
 
 TF.State and the game binding compute the digests. TF.Net only defines them.
 
@@ -592,8 +636,25 @@ Confirmed ──policy R2 (ranked) / R1 failed──► Aborting: Abort{desync} 
 Who is right: ≥ 3 peers → majority; 2 peers or a tie → authority_seat (D3); bots do not vote.
 ```
 
-Test vectors for this machine (event sequences with their expected states and messages) belong in
-`protocol/examples/v1/desync-*.json`. **Open item** for M9.
+Exact rules (TF.Net `DesyncStateMachine`, a pure class; vectors `protocol/vectors/desync.json`, 10
+scenarios with the expected state, desynced seats, last agreed frame and actions after each event):
+
+- Events: `digests{at_ms, frame, {seat: digest}}` (every voting seat at a compared frame),
+  `resync_loaded{at_ms, matches}`, `tick{at_ms}`. States: `in_sync`, `suspected`, `confirmed`
+  (policy `log_only` only), `resyncing`, `aborted` (final).
+- Equal digests: `in_sync`, `last_agreed_frame = frame`, nobody desynced (also ends `suspected`
+  and `confirmed`).
+- Different digests, the right one = strict majority at ≥ 3 seats, otherwise the authority seat's
+  (the lowest voting seat if the authority did not vote). From `in_sync`: action `notice`, then
+  `report{suspected}` and `suspected`; with policy `abort` it is confirmed at once.
+  From `suspected`: confirmed. Confirmed = `report{confirmed}`, then by policy: `log_only` →
+  `confirmed`; `abort`, or a previous resync resolved less than 30 000 ms earlier → abort;
+  otherwise `resync{frame: F + 2·input_delay_frames, authority_seat}` and `resyncing`.
+- In `resyncing`, digests are ignored; `resync_loaded{matches:true}` → `report{resolved,
+  resync_ms}`, `last_agreed_frame` = the resync frame, `in_sync`; `matches:false` → abort; any
+  event at ≥ 5 000 ms after the resync started → abort.
+- Abort = `report{aborted}` + `abort{reason:"desync", frame: last_agreed_frame}` (null when no frame
+  was ever agreed), state `aborted`; later events do nothing.
 
 ---
 
@@ -733,4 +794,8 @@ python3 -I protocol/conformance/validate_examples.py protocol            # schem
 docker run --rm -v $PWD:/src -w /src -e CARGO_TARGET_DIR=/src/target-docker mm-hf-builder cargo test protocol_examples
 # C# (TF.EX fork): needs the game's reference assemblies in $ModLoaderPath (never committed)
 dotnet build tests/ProtocolTests -c Release -p:ModLoaderPath=<refs> && dotnet tests/ProtocolTests/bin/Release/net10.0/ProtocolTests.dll protocol
+# v1 vectors: reference generator (stdlib), then TF.Net (no game reference needed) and the server
+python3 -I protocol/conformance/generate_vectors.py protocol --check
+dotnet build tests/TF.Net.Tests -c Release && dotnet tests/TF.Net.Tests/bin/Release/net10.0/TF.Net.Tests.dll protocol .
+docker run … mm-hf-builder cargo test protocol_vectors
 ```

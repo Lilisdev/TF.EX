@@ -133,6 +133,6 @@ browser part).
 - Schema v0 = the `[MessagePackObject]` models listed above, unchanged (keys, names, types). Each
   field gets a `role` annotation following 3.1/3.2. The annotation lives in the schema, not in
   TF.State's code.
-- Open item: the test vectors (`protocol/examples/v1/digest-*.json`) need TF.State to implement
-  the digest once. A hand-built `GameState` with 2 players and 3 arrows, plus its expected u64,
-  is enough to pin byte order and field order.
+- The encoding and XXH64 are pinned by `protocol/vectors/digest.json` over a small sample schema
+  (M2). Still open: the real `TF.State/0` field list as a schema file, and a vector over a
+  hand-built `GameState` (2 players, 3 arrows) computed by TF.State.
