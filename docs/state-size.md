@@ -1,7 +1,7 @@
 # TF.State snapshot size and LightDigest fields (M0, offline part)
 
-Status: these are estimates from code only, done offline. The parent runs the browser
-measurement. The paths below are under `src/state/TF.State.Domain` unless stated otherwise.
+Status: sections 1-3 are estimates from code only, done offline; section 2.1 adds the parent's
+browser measurement (M0), which supersedes the size estimate. The paths below are under `src/state/TF.State.Domain` unless stated otherwise.
 TF.Net only *defines* the schema and the digest. TF.State computes both.
 
 ## 1. What is captured, and how
@@ -52,12 +52,30 @@ the proposal's 10-60 KB guess.
 
 Consequences:
 - A **resync transfer** (R1) is 1-3 `StateChunk`s of ≤ 16 KiB: transfer time is negligible next to
-  the capture and restore themselves, which still need measuring in AOT (browser, parent).
+  the capture and restore themselves, measured in the browser in 2.1 (interpreted WASM; AOT not measured).
 - **Per-frame capture is not needed** in lockstep, where no state is saved. At 60 captures/s it
   would be 0.3-0.6 MB/s of allocation, which is why the LightDigest must avoid serializing.
 
-To be measured by the parent in the browser: `CaptureGameState().Length` per frame over a 2p and
-a 4p round (min/median/max), capture time, and restore time.
+### 2.1 Browser measurement (M0, parent)
+
+Setup: beta page (Hyperfold commit 1f8e41c, `?preview=statesize`), local 2-player Versus against a
+bot, desktop Chromium on cloudphone, interpreted .NET WASM engine (no AOT), server load about 9, so
+the timings are pessimistic. Calls: `TfStateApi.GetGameStateBytes` / `LoadGameStateBytes`, 4 windows
+of 600 frames each.
+
+| Measure | Result |
+|---|---|
+| Captured size (MessagePack + LZ4) | min 818, median 837-851, max 869 bytes |
+| Capture time (every frame) | median 2.3-2.8 ms, p95 5.7-7.7 ms (warm windows; the first window had a 3.8 s JIT/first-call outlier) |
+| Restore time (every 30th frame, bytes of the same frame) | median 5.1-7.8 ms, p95 8-21 ms |
+
+Reading:
+- The state is **about 0.85 KB**, far below the 2-10 KB estimate above: a resync transfer (R1) is a
+  single `StateChunk`.
+- Capturing every frame costs about **15 % of a 16.7 ms frame**, and restore plus resimulation is
+  heavy. This supports **lockstep by default in the browser** (no per-frame capture, no rollback),
+  and a **LightDigest that reads live fields without serializing** (section 3).
+- Not measured: 4 players, phone, AOT build.
 
 ## 3. What the LightDigest should hash
 

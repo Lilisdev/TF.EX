@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- TF.Net's definitions: v0/v1 messages, session agreement and its hashing rules, state schema and the
+	     light digest encoding, the desync state machine. BCL + TF.Net.Api only (docs/tfnet-module.md §3);
+	     checked by tests/TF.Net.Tests. TF.Net computes, captures and restores no game state. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<RootNamespace>TF.Net</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\TF.Net.Api\TF.Net.Api.csproj" />
+	</ItemGroup>
+
+</Project>

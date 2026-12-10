@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- TF.Net's public contracts: mod/DLL declarations, state extension declarations, the game state host
+	     contract. BCL only (docs/tfnet-module.md §3): no ProjectReference, no PackageReference, in particular
+	     no FortRise.Configuration (it injects TowerFall/FNA references). Checked by tests/TF.Net.Tests. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<RootNamespace>TF.Net.Api</RootNamespace>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+	</PropertyGroup>
+
+</Project>
