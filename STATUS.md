@@ -4,8 +4,9 @@
 - [done] Read protocol.md / tfnet-module.md / state-size.md / PROPOSAL 2.2+5
 - [done] src/tfnet/TF.Net.Api + TF.Net: records/interfaces (NetModDeclaration/Kind/StateExtension, SessionAgreement/NetConfig, StateSchema, digest contract, desync state machine, v1 messages); BCL only
 - [done] Dependency test (tests/TF.Net.Tests) (System.Reflection.Metadata): only System.*/netstandard/mscorlib/TF.Net.Api
-- [done] protocol/vectors v1 + rules in protocol.md §10.5/§11.2/§11.4: Python reference (--check), C# TF.Net.Tests 315/0, Rust mm-tfnet 100/100 (9 new protocol_vectors), negative checks fail as expected (mm-tfnet 6f6a6d1) (NetConfig/schema/DLL-set hash, digest sample, desync transitions) + rules in protocol.md; C# tests; Rust test in /tmp/mm-tfnet (protocol/ identical copy)
+- [done] protocol/vectors v1 + rules in protocol.md §10.5/§11.2/§11.4: Python reference (--check), C# TF.Net.Tests 315/0, Rust mm-tfnet 100/100 (9 new protocol_vectors), negative checks fail as expected (mm-tfnet 6f6a6d1); protocol/ identical in both worktrees
 - [done] src/tfnet/TF.Net.TfEx adapter (TfExV0) + tests/TF.Net.TfEx.Tests: 42 round trips over 11 TF.EX classes, 0 failures (negative check fails as expected); ProtocolTests still 75/0; TF.EX sources untouched (git diff empty)
+- [done] Parent steering: browser M0 numbers in docs/state-size.md §2.1 (commit 7b9c5bb)
 - [done] WIP commits in both worktrees (no push), final report
 
 Plan (M2): net10.0 like TF.EX. TF.Net.Api = declarations (NetModKind, NetModDeclaration, StateExtension,
@@ -36,6 +37,8 @@ Note: ntfy forbidden by task rules ("no ntfy"); progress kept here.
 Finding: TF.EX sends empty messages as [] ({"GetLobbies":[]}); serde accepts it from bytes (from_slice) only.
 
 ## Open (not in this task's scope; for the parent)
-- [todo] v1 test vectors: agreement canonical hash, LightDigest (needs TF.State reference impl), desync state machine
-- [todo] Browser measurement of snapshot size / capture / restore (M0 browser part, parent)
+- [todo] LightDigest vector over a real GameState + TF.State/0 field-list schema file (needs TF.State)
+- [todo] Decide schema base name: "TF.State/0" (docs/TF.Net) vs GetStateSchemaVersion() "TF.State/1"
+- [todo] Decide where TF.Net.TfEx ships (inside TF.EX's folder at T3?) and confirm code-point key order for JS consumers
+- [todo] Browser measurement still missing: 4 players, phone, AOT
 - [todo] Confirm: TF.Net.TowerFall stays out of TF.Net (peer implementation); Hyperfold.Inner declared Gameplay
