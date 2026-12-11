@@ -5,15 +5,15 @@ using System.Xml.Linq;
 namespace TF.Net.Tests;
 
 /// <summary>
-/// docs/tfnet-module.md §3: TF.Net.Api and TF.Net reference only the BCL (System.*, netstandard, mscorlib)
-/// and TF.Net.Api; their projects have no PackageReference and no ProjectReference other than TF.Net.Api.
+/// docs/tfnet-module.md §3: TF.Net references only the BCL (System.*, netstandard, mscorlib); its project has
+/// no PackageReference, no ProjectReference and no Reference.
 /// </summary>
 public static class DependencyTests
 {
-    public static readonly string[] Assemblies = ["TF.Net.Api", "TF.Net"];
+    public static readonly string[] Assemblies = ["TF.Net"];
 
     public static bool IsAllowed(string reference) =>
-        reference.StartsWith("System", StringComparison.Ordinal) || reference is "netstandard" or "mscorlib" or "TF.Net.Api";
+        reference.StartsWith("System", StringComparison.Ordinal) || reference is "netstandard" or "mscorlib";
 
     public static List<string> ForbiddenReferences(string path)
     {
@@ -42,8 +42,7 @@ public static class DependencyTests
                 var xml = XDocument.Load(project);
                 var packages = xml.Descendants("PackageReference").Select(e => (string?)e.Attribute("Include")).ToList();
                 check.That(packages.Count == 0, $"{name}.csproj has package references: {string.Join(", ", packages)}");
-                var projects = xml.Descendants("ProjectReference").Select(e => Path.GetFileName(((string?)e.Attribute("Include") ?? "").Replace('\\', '/')))
-                    .Where(p => p != "TF.Net.Api.csproj").ToList();
+                var projects = xml.Descendants("ProjectReference").Select(e => Path.GetFileName(((string?)e.Attribute("Include") ?? "").Replace('\\', '/'))).ToList();
                 check.That(projects.Count == 0, $"{name}.csproj references {string.Join(", ", projects)}");
                 check.That(!xml.Descendants("Reference").Any(), $"{name}.csproj has <Reference> items");
             });

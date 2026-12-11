@@ -65,10 +65,6 @@ public sealed record Player
     public string Platform { get; init; } = "";
     public int? InputDelay { get; init; }
     public int LocalIndex { get; init; }
-
-    /// <summary>v1 (proposed) field on the v0 Player: ignored by today's TF.EX and servers.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public V1.PlayerAgreement? Agreement { get; init; }
 }
 
 public sealed record GameData
@@ -86,7 +82,7 @@ public sealed record GameData
     public int BestOf { get; init; }
 }
 
-/// <summary>A lobby mod entry. <c>Data["Version"]</c> carries the mod version (docs/protocol.md §12).</summary>
+/// <summary>A lobby mod entry. <c>Data["Version"]</c> carries the mod version (docs/protocol.md §9.1).</summary>
 public sealed record CustomMod
 {
     public const string VersionKey = "Version";

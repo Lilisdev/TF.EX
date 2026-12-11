@@ -1,12 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using TF.Net.Agreement;
-using TF.Net.State;
 
 namespace TF.Net.Json;
 
-/// <summary>Source-generated System.Text.Json metadata for every TF.Net message and definition (no reflection, AOT-safe).</summary>
+/// <summary>Source-generated System.Text.Json metadata for every TF.Net v0 record (no reflection, AOT-safe).</summary>
 [JsonSourceGenerationOptions(DefaultIgnoreCondition = JsonIgnoreCondition.Never)]
 [JsonSerializable(typeof(string))]
 [JsonSerializable(typeof(JsonNode))]
@@ -25,35 +23,4 @@ namespace TF.Net.Json;
 [JsonSerializable(typeof(Messages.V0.JoinResult))]
 [JsonSerializable(typeof(Messages.V0.LobbyUpdate))]
 [JsonSerializable(typeof(Messages.V0.MatchFound))]
-[JsonSerializable(typeof(Messages.V1.Hello))]
-[JsonSerializable(typeof(Messages.V1.HelloAck))]
-[JsonSerializable(typeof(Messages.V1.StartLobby))]
-[JsonSerializable(typeof(Messages.V1.AgreementDetail))]
-[JsonSerializable(typeof(Messages.V1.AgreementMismatch))]
-[JsonSerializable(typeof(Messages.V1.DesyncReport))]
-[JsonSerializable(typeof(Messages.V1.DesyncVerdict))]
-[JsonSerializable(typeof(Messages.V1.MatchAborted))]
-[JsonSerializable(typeof(Messages.V1.PeerControlToSeat))]
-[JsonSerializable(typeof(Messages.V1.PeerControlFromSeat))]
-[JsonSerializable(typeof(Messages.Tfn.TfnEnvelope))]
-[JsonSerializable(typeof(Messages.Tfn.AgreementOffer))]
-[JsonSerializable(typeof(Messages.Tfn.AgreementRefuse))]
-[JsonSerializable(typeof(Messages.Tfn.StateDigest))]
-[JsonSerializable(typeof(Messages.Tfn.DesyncNotice))]
-[JsonSerializable(typeof(Messages.Tfn.ResyncPropose))]
-[JsonSerializable(typeof(Messages.Tfn.ResyncHold))]
-[JsonSerializable(typeof(Messages.Tfn.StateChunk))]
-[JsonSerializable(typeof(Messages.Tfn.StateLoaded))]
-[JsonSerializable(typeof(Messages.Tfn.Resume))]
-[JsonSerializable(typeof(Messages.Tfn.Abort))]
-[JsonSerializable(typeof(Messages.Tfn.Leaving))]
-[JsonSerializable(typeof(SessionAgreement))]
-[JsonSerializable(typeof(NetConfig))]
-[JsonSerializable(typeof(AgreementParts))]
-[JsonSerializable(typeof(DllEntry))]
-[JsonSerializable(typeof(List<DllEntry>))]
-[JsonSerializable(typeof(List<StateExtensionRef>))]
-[JsonSerializable(typeof(SchemaHashInput))]
-[JsonSerializable(typeof(StateSchema))]
-[JsonSerializable(typeof(StateFieldJson))]
 public sealed partial class TfNetJsonContext : JsonSerializerContext;

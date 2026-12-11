@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
 	<!-- Adapter between TF.EX's existing WebSocket models (TF.EX.Domain, unchanged) and TF.Net's v0 records.
-	     Not part of TF.Net: it depends on TF.EX, TF.Net never does (docs/tfnet-module.md §3, §4 step T3).
+	     Kept apart from the BCL-only TF.Net assembly: it depends on TF.EX, TF.Net never does (docs/tfnet-module.md §1, §3).
 	     Build: dotnet build -p:ModLoaderPath=<dir with TowerFall.Patch.dll, FNA.dll> (TF.EX.Domain needs the
 	     game's reference assemblies to compile; they are never committed). -->
 	<PropertyGroup>

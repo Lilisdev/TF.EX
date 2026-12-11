@@ -16,8 +16,8 @@ using TF.EX.Domain.Models.WebSocket;
 // - the JSON written back must equal the example, except the fields the manifest lists in
 //   tfex_dropped (TF.EX has no such member: ignored on read) and tfex_added (TF.EX always
 //   writes them).
-// Examples TF.EX only dispatches on (tfex_tag_only) must carry a tag TF.EX handles; v1
-// examples that TF.EX must ignore (tfex_ignores) must carry a tag it does not handle.
+// Examples TF.EX only dispatches on (tfex_tag_only) must carry a tag TF.EX handles. Only TF.EX's
+// wire format (v0) is listed: protocol/proposals/ is not read here.
 // Every TF.EX message class must have at least one example.
 //
 // Usage: ProtocolTests <protocol dir>
@@ -74,12 +74,7 @@ foreach (var entry in manifest["examples"]!.AsArray())
             checkedCount++;
         }
 
-        if (entry["tfex_ignores"]?.GetValue<bool>() == true && entry["direction"]!.GetValue<string>() == "server")
-        {
-            Check(!tfexHandledTags.Any(t => IsServerMsg(compact, t)) || entry["tfex_tag_only"]?.GetValue<bool>() == true,
-                $"{file}: a v1 message TF.EX would mistake for {tag}");
-            checkedCount++;
-        }
+        Check(entry["version"]?.GetValue<string>() == "v0", $"{file}: protocol/examples holds v0 (TF.EX's wire format) only");
 
         var className = entry["tfex"]?.GetValue<string>();
         if (string.IsNullOrEmpty(className))

@@ -1,16 +1,18 @@
-# TF.Net protocol
+# TF.Net protocol: TF.EX's network behaviour and wire format, as they are
 
-Status: M1 of the TF.Net proposal (`PROPOSAL.md`, 10/12/2026). **v0** is the protocol TF.EX and
-the matchmaking server actually speak today. It was derived from the code and is checked by the
-conformance tests. **v1** is *proposed*: no server or client implements it yet. Every v1 item is
-marked **(proposed)**.
+TF.Net **invents nothing** (user, 11/12): it is the specification of what TF.EX and the matchmaking server
+actually speak and do today, plus the conformance tests that check it. Reference: the TF.EX fork at
+**9cd7261** and upstream TF.EX **v0.31.0** (d6ff59f); where the fork differs, it is said. Proposals for a
+future protocol (Hello/caps, SessionAgreement, state schema digests, desync state machine, TFN peer channel,
+mod declarations) were moved to `docs/proposals.md`: **not part of TF.Net, nothing implemented in TF.EX**.
 
 Sources, read-only: matchmaking server `mm-tfnet/src` (fork of `tf-ex-matchmaking-server`, branch
-`tfnet-m1`), TF.EX fork `src/network` (9cd7261 + this branch), and Hyperfold
-`Hyperfold.Inner` / `Hyperfold.Outer/wwwroot`. Line numbers refer to those trees.
+`tfnet-m1`), TF.EX fork `src/network` (9cd7261 + this branch), ggrs-ffi / GGRS as TF.EX links them, and
+Hyperfold `Hyperfold.Inner` / `Hyperfold.Outer/wwwroot` (for the Hyperfold-only messages TF.EX's servers
+accept). Line numbers refer to those trees.
 
 Contents:
-0. Principles: one shared definition, versioning, compatibility with current TF.EX
+0. Principles: one shared definition, rules, compatibility with current TF.EX
 1. Layers and ownership
 2. Connection, identity, keep-alive, version (`/ws`)
 3. Lobbies
@@ -18,14 +20,13 @@ Contents:
 5. WebRTC signaling and ping measurement
 6. Server relay (UDP and WebSocket control)
 7. Match lifecycle, end-of-match votes, reports
-8. Peer ↔ peer: GGRS and the TFN control channel
-9. v1: Hello and capability negotiation **(proposed)**
-10. v1: SessionAgreement: NetConfig + state schema + mods/DLLs + content **(proposed)**
-11. v1: state schema, digests and desync handling **(proposed)**
-12. Mod declaration on the wire **(proposed)**
-13. More proposed sections (A–J)
+8. Peer ↔ peer: GGRS
+9. What TF.EX already does: lobby mods, desync-risk mods, game files, GGRS checksum and desync, match
+   report, netplay settings, input flags
 14. Compatibility with current TF.EX: requirements and checklist
 15. Example and schema index
+
+(Sections 10-13 were proposals; they are in `docs/proposals.md`, under the same numbers.)
 
 ---
 
@@ -33,30 +34,26 @@ Contents:
 
 ### 0.1 One shared definition (`tfnet-protocol`)
 
-Every server (our Rust matchmaking server, any future relay) and every client or peer (TF.EX and
-later TF.Net in the game, the browser runtime's JS/Rust bridge, desktop) uses **one** definition
-of the protocol. That definition is a folder, `protocol/`, which this branch seeds. It is
-byte-identical in the TF.EX fork and in the matchmaking server:
+Every server (our Rust matchmaking server, any future relay) and every client or peer (TF.EX, the browser
+runtime's JS/Rust bridge, desktop) is checked against **one** description of the protocol. That description
+is a folder, `protocol/`. It is byte-identical in the TF.EX fork and in the matchmaking server:
 
 ```
 protocol/
-  schema/                    JSON Schema 2020-12, versioned by folder
-    v0/client.json           client -> server messages on /ws
-    v0/server.json           server -> client messages on /ws
-    v0/lobby.json            Lobby, Player, GameData, CustomMod, Series, SkinChunk, SeatStats
-    v0/signaling-request.json, v0/signaling-event.json   matchbox signaling (/room, /ping_measurement)
-    v0/relay-event.json      relay control events (/relay/room)
-    v0/relay-udp.json        relay UDP datagrams, as test vectors
-    v1/client.json, v1/server.json   v0 + extensions (proposed)
-    v1/agreement.json        SessionAgreement (proposed)
-    v1/peer.json             TFN envelope (proposed)
-  examples/                  one JSON file per message case, plus manifest.json
+  schema/v0/                 JSON Schema 2020-12 of TF.EX's wire format
+    client.json              client -> server messages on /ws
+    server.json              server -> client messages on /ws
+    lobby.json               Lobby, Player, GameData, CustomMod, Series, SkinChunk, SeatStats
+    signaling-request.json, signaling-event.json   matchbox signaling (/room, /ping_measurement)
+    relay-event.json         relay control events (/relay/room)
+    relay-udp.json           relay UDP datagrams, as test vectors
+  examples/v0/               one JSON file per message case, plus examples/manifest.json
   conformance/validate_examples.py   checks every example against its schema
-  conformance/generate_vectors.py    reference implementation of the v1 hash/digest/desync rules
-  vectors/                   v1 test vectors (10.5, 11.2, 11.4), checked by TF.Net and the server
+  proposals/                 NOT part of TF.Net (docs/proposals.md): v1 examples, schemas, vectors and
+                             their generator; read by no test
 ```
 
-`manifest.json` lists every example with its `direction`, its `version`, the server flavour
+`manifest.json` lists every example with its `direction`, its `version` (always `v0`), the server flavour
 (`servers`: both / `hyperfold` / `official`) and, for each side, how that side must treat it:
 
 | key | meaning | checked by |
@@ -64,40 +61,21 @@ protocol/
 | `rust: client` | deserializes into `ClientMsg` | `mm-tfnet/src/protocol_examples.rs` |
 | `rust: client-unknown` | must **not** parse (unknown to this server: logged, ignored) | same |
 | `rust: server` | deserializes into `ServerMsg` **and serializes back to the same JSON** | same |
-| `rust: server-ignores-fields` | still parses as the v0 variant (extra v1 fields ignored) | same |
+| `rust: none` (server direction) | must not parse as a `ServerMsg` (official server only) | same |
 | `rust: signaling-*`, `relay-*` | matchbox_protocol / `ConnectionEvent` / `relay::wire` round trip | same |
 | `tfex: <class>` | TF.EX reads it with that class and writes back the same JSON, except `tfex_dropped` / `tfex_added` | `tests/ProtocolTests` |
 | `tfex_tag_only` | TF.EX dispatches on the tag only (`IsServerMsg`) | same |
-| `tfex_ignores` | v1 message that a current TF.EX must not mistake for a v0 one | same |
 
-**Generation or checking?** Recommendation: **checking now, generation later, and only for new
-code.** The v0 wire format belongs to code that already exists: TF.EX's DataContract/MessagePack
-classes, Hyperfold's raw JSON, and the server's serde enums. Generating those classes would change
-the files that the compatibility rule (section 14) requires to stay unchanged, and generators
-handle this format badly: serde externally tagged enums, `[]` for empty messages, `null` against
-`""` defaults. The conformance tests give the same safety. A message type missing on one side fails
-the test ("`ClientMsg` variants without an example", "TF.EX message class without an example"),
-and a field mismatch fails the round trip. When TF.Net's own C# protocol assembly is written (M5),
-its v1 types can be generated from `schema/v1/*.json`. They stay checked against the same examples.
+**Checking, not generation.** The wire format belongs to code that already exists: TF.EX's
+DataContract/MessagePack classes, Hyperfold's raw JSON, and the server's serde enums. TF.Net does not generate
+or replace them; it checks them. A message type missing on one side fails the test ("`ClientMsg` variants
+without an example", "TF.EX message class without an example"), and a field mismatch fails the round trip.
 
-**Where it lives.** It should become a standalone repository, `tfnet-protocol`, containing schemas,
-examples, test vectors, and the conformance runner. Each consumer includes it as a git submodule
-or as a copied folder pinned to a commit: the TF.EX fork, the mm server, Hyperfold's runtime
-(`matchbox.js`, the ws bridge), and later TF.Net. For now it is a copied folder, and
-`diff -r tfnet-m1/protocol mm-tfnet/protocol` must be empty.
+**Where it lives.** A copied folder, pinned by commit, in the TF.EX fork and in the mm server;
+`diff -r tfnet-m1/protocol mm-tfnet/protocol` must be empty. (A standalone `tfnet-protocol` repository is
+possible later; nothing depends on it.)
 
-**Shared vs per-side.**
-
-| Shared (in `tfnet-protocol`) | Per side |
-|---|---|
-| message types and examples (server, signaling, relay, TFN) | transports (ClientWebSocket / ws_bridge / tokio / WebRTC / UDP) |
-| versioning and capability rules (0.2) | UI, notifications, menus |
-| SessionAgreement definition and hash rules (10) | lobby policy decisions (server) |
-| state schema v0 + extension rules + digest algorithm, with test vectors (11) | computing states: capture, restore, simulation, rollback (TF.State / game binding) |
-| desync state machine spec and test vectors (11.4) | matchmaking and rating logic (server) |
-| input schema (13.B) | device handling (keyboards, pads, touch) |
-
-### 0.2 Versioning rules
+### 0.2 Rules TF.EX and the server follow today
 
 1. **Encoding.** On `/ws`, one WebSocket text frame carries one JSON message, encoded as a serde
    externally tagged enum, `{"MessageName": {fields}}`. Message fields are snake_case. `Lobby` and
@@ -113,39 +91,24 @@ or as a copied folder pinned to a commit: the TF.EX fork, the mm server, Hyperfo
    without error.
 4. **New fields are optional.** A new field is read with `#[serde(default)]` in Rust and a
    default value in C#. It never changes the meaning of an existing field.
-5. **Nothing v1 is sent before negotiation.** A v1-only message is sent only after `HelloAck`
-   lists its feature. The exception is v1 *fields* on v0 messages, which are safe by rule 3.
-6. **`proto` = `tfnet/N`.** A client accepts N and N−1. Each new function is a named
-   `feature`. An existing message never changes meaning.
 
 ---
 
-## 1. Layers and ownership (D1: TF.Net is a separate FortRise mod)
+## 1. Layers and ownership
 
 ```
- UI ............ Hyperfold.Inner (our screens)      | TF.EX UI (screens, replays, leaderboard)
-                         │ uses                                     │ uses
- API ........... TF.Net.Api: contracts (interfaces, events, records); declarations (mods, DLLs, state extensions)
-                         │ implemented by
- Protocol ...... TF.Net (definitions): messages v0/v1, SessionAgreement, state schema + extension
-                 rules, digest algorithm, TFN envelope, versioning      ◄── tfnet-protocol (shared)
-                         │ carried by
- Transport ..... per side: ClientWebSocket | ws_bridge (browser); matchbox/WebRTC | UDP relay; tokio (server)
- ─────────────────────────────────────────────────────────────────────────────────────────────────
- Peer implementation (NOT TF.Net): TF.State (capture, restore, digest computed over the schema),
-                 TF.EX game binding (GGRS session, frame loop, rollback, inputs), TowerFall
+ TF.EX (peer implementation, unchanged): UI, MatchmakingService (/ws), NetplayManager (GGRS via ggrs-ffi),
+        TF.State (capture/restore), MatchReport (/report)
+                         │ speaks
+ Wire format ........... /ws JSON, matchbox signaling, relay control + UDP, GGRS datagrams, /report
+                         │ specified by
+ TF.Net ................ docs/protocol.md + protocol/ (schemas, examples) + conformance tests
+                         + src/tfnet/TF.Net: BCL-only records mirroring TF.EX's v0 models
+                         + src/tfnet/TF.Net.TfEx: adapter TF.EX models <-> TF.Net records (tested both ways)
+ Servers (Rust) ........ checked against the same examples (mm-tfnet/src/protocol_examples.rs)
 ```
 
-| Assembly (target, see `docs/tfnet-module.md`) | Owns | References |
-|---|---|---|
-| `TF.Net.Api` | public interfaces and records (`INetClient`, `NetEvent`, `IGameStateHost` contract, `NetMods.Declare`, `[assembly: NetplayMod]`) | BCL only |
-| `TF.Net` | message definitions (v0/v1), SessionAgreement and hashing rules, state schema v0 + extension registry, digest algorithm, TFN envelope codec, version/caps rules | `TF.Net.Api`, BCL |
-| peer implementation: TF.EX (+ its game binding), TF.State | transport, GGRS, frame loop, capture/restore/rollback, digest *computation* | TF.Net, TowerFall, FortRise |
-| servers (Rust) | the same definitions, through `tfnet-protocol` (schemas + examples) | — |
-
-TF.Net computes no state and runs no rollback. It defines what a state *is* (the schema), how a
-mod *extends* it, how a digest is *defined*, and the messages that carry hashes, digests and
-opaque state payloads.
+TF.Net computes no state, runs no rollback, sends nothing and changes no behaviour. It describes.
 
 ---
 
@@ -224,7 +187,8 @@ and are tested:
 - `Mods: [CustomMod{Name, Data}]`. Today it carries `Teuria.WiderSet {IsWide, Version}`
   (`MainMenu.cs:2204-2212`), the owners of the custom variants in use `{Version}`
   (`MainMenu.cs:2215-2236`), and Hyperfold's `Hyperfold.Netplay {Ticks, Forecast, Delay}`
-  (`NetplaySettings.cs:97-107`). Section 12 shows how v1 maps onto it.
+  (`MainMenu.cs:2215-2236`), and Hyperfold's `Hyperfold.Netplay {Ticks, Forecast, Delay}`
+  (`NetplaySettings.cs:97-107`). What TF.EX does with these entries: §9.1.
 
 ---
 
@@ -314,15 +278,13 @@ Drops are counted by reason (`Malformed`, `UnknownToken`, `RateLimited`, `NoDest
 `SendFailed`). The payload is GGRS's datagram, opaque to the relay.
 
 **Browsers.** A page cannot send UDP, so on our servers browsers use WebRTC with Hyperfold's TURN.
-The official server's relay is UDP-only. A browser-compatible replacement is **(proposed)**: the
-same GAME framing carried in binary WebSocket frames on `/relay/room/:room_id` (one binary frame
-= one datagram, HELLO implied by the socket). See 13.J for the transport order.
+The official server's relay is UDP-only, so browsers cannot use it.
 
 ---
 
 ## 7. Match lifecycle, end-of-match votes, reports
 
-Today's order (v0):
+Today's order:
 
 ```
 host: StartLobbyChoice ──► server: checks (host, ≥2 devices, connections checked, series)
@@ -353,18 +315,15 @@ server: votes in Lobby.EndGameChoice[{RoomPeerId, Choice: Rematch|Archer|Continu
 - Reports: `POST /report?group=&name=&kind=desync|disconnect|crash` with a zip body (≤ 32 MiB,
   `reports.rs`). Answers: 201, 400 (empty group/name/body), 404 (disabled), 507 (storage full).
 - Rejoin today: only as a spectator (`JoinLobby{is_player:false}` → `SpectatorJoined` to the
-  host, which adds a late spectator to GGRS). Rejoining one's own seat is **(proposed)** (13.D).
-- v1 additions **(proposed)**: `StartLobby{agreement}` (section 10); `MatchEnded.checksum` filled
-  with the full digest even in lockstep
-  ([ex](../protocol/examples/v1/client/MatchEnded-digest.json)); `MatchAborted{match,reason,frame,scores}`
-  ([ex](../protocol/examples/v1/client/MatchAborted.json)); `DesyncReport` / `DesyncVerdict`
-  (section 11).
+  host, which adds a late spectator to GGRS).
+- TF.EX's side of `MatchEnded` (what `checksum` and `frame` are exactly) and of `/report` (when a `desync`
+  or `disconnect` report is sent): §9.4, §9.5.
 
 ---
 
 ## 8. Peer ↔ peer
 
-### 8.1 GGRS (v0, unchanged)
+### 8.1 GGRS
 
 GGRS datagrams (fork of `ggrs`, inside ggrs-ffi) are opaque to TF.Net and the servers:
 `SyncRequest/SyncReply`, `Input{start_frame, ack_frame, bytes}` (delta-compressed),
@@ -375,378 +334,172 @@ checksum:u128}`, and `KeepAlive`, behind a per-session `magic: u16`. They travel
 The per-frame input is TF.EX's `Input` struct (`Models/Input.cs`): `jump_check`, `jump_pressed`,
 `shoot_check`, `shoot_pressed`, `alt_shoot_check`, `alt_shoot_pressed`, `dodge_check`,
 `dodge_pressed`, `arrow_pressed`, `move_x`, `move_y`, `aim_axis{X,Y}`, `aim_right_axis{X,Y}`,
-`disconnected`. The fork carries host flags in bits 1-7 of `arrow_pressed`
-(`HostUi.InputFlags`). A current official TF.EX reads `arrow_pressed` as a bool and would see
-false presses, so these flags are only allowed between peers that announce the capability (13.B).
+`disconnected`. The fork carries host flags in bits 1-7 of `arrow_pressed` (§9.7).
 
-Disconnects: GGRS raises `NetworkInterrupted` and then `Disconnected` after
-`CONNECTION_TIMEOUT_MS = 30000` (`Constants.cs:15`).
+Disconnects: GGRS raises `NetworkInterrupted`, then `Disconnected` (ggrs-ffi's session disconnect timeout,
+15 s, `neplay.rs:204`); `CONNECTION_TIMEOUT_MS = 30000` (`Constants.cs:15`) bounds the initial
+synchronization and the wait for peers (`NetplayManager.cs:287`, ggrs-ffi `connection_timeout`). Checksums
+and desync detection: §9.4.
 
-### 8.2 TFN control channel (proposed)
-
-These are small, reliable, ordered messages for everything that is not a per-frame input. The
-transport, in order of preference: a second WebRTC data channel `id 1` with `ordered: true` (D4),
-then server relay through `PeerControl` (section 9). Without either (official server, or a peer
-running the official TF.EX), there is no TFN, and only GGRS functions exist.
-
-Envelope (MessagePack array on the wire; the examples use the logical form, `schema/v1/peer.json`):
-
-```
-[v=1, type, match_index:u32, epoch:u16, seq:u32, payload]     max 16 KiB per message
-```
-
-| type | Message | Payload | Example |
-|---|---|---|---|
-| 1 | `Agreement` | `hash`, `parts{net,state_schema,mods,dlls,content,rng,platform}` | [ex](../protocol/examples/v1/peer/Agreement.json) |
-| 2 | `AgreementRefuse` | `hash`, `reason`, `parts[]` | [ex](../protocol/examples/v1/peer/AgreementRefuse.json) |
-| 3 | `StateDigest` | `frame`, `digest` (u64 hex), `kind` light/full | [ex](../protocol/examples/v1/peer/StateDigest.json) |
-| 4 | `DesyncNotice` | `frame`, `digests{seat:digest}` | [ex](../protocol/examples/v1/peer/DesyncNotice.json) |
-| 5 | `ResyncPropose` | `id`, `frame`, `authority_seat`, `reason` | [ex](../protocol/examples/v1/peer/ResyncPropose.json) |
-| 6 | `ResyncHold` | `id`, `frame` | [ex](../protocol/examples/v1/peer/ResyncHold.json) |
-| 7 | `StateChunk` | `id`, `frame`, `index`, `count`, `total_len`, `codec`, `bytes` (opaque) | [ex](../protocol/examples/v1/peer/StateChunk.json) |
-| 8 | `StateLoaded` | `id`, `frame`, `digest_full` | [ex](../protocol/examples/v1/peer/StateLoaded.json) |
-| 9 | `Resume` | `id`, `frame`, `epoch` | [ex](../protocol/examples/v1/peer/Resume.json) |
-| 10 | `Abort` | `reason`, `frame` | [ex](../protocol/examples/v1/peer/Abort.json) |
-| 11 | `Leaving` | `reason` | [ex](../protocol/examples/v1/peer/Leaving.json) |
-| 12 | `RejoinOffer` | `seat`, `frame` | (later) |
-
-`seq` lets a peer drop duplicates after a reconnection. Pause, votes and synchronized menus stay
-**inside the input** (synced flags) so that they apply on the same frame on every peer.
+There is no other peer-to-peer channel in TF.EX.
 
 ---
 
-## 9. v1: Hello and capability negotiation (proposed)
+## 9. What TF.EX already does: mods, desync, match report, netplay settings
 
-```
-C→S {"Hello":{"proto":"tfnet/1","client":"TF.Net 1.0.0","features":[...]}}      right after Identify
-S→C {"HelloAck":{"proto":"tfnet/1","features":[intersection]}}
-```
+This section specifies TF.EX's own mechanisms, as they are. Nothing here is new: each rule is read from
+the code. Line numbers are those of the TF.EX fork at 9cd7261; upstream v0.31.0 (d6ff59f) has the same
+logic at nearby lines (the fork's 28 commits move code in `MainMenu.cs` and `MatchmakingService.cs` but do
+not change these rules), except the two items marked *fork only*. Native side: ggrs-ffi
+(`Fcornaire/ggrs-ffi` 2f8a45a) and its GGRS fork (`Fcornaire/ggrs` c510c22, pinned by ggrs-ffi's
+`Cargo.lock`). Paths are relative to `src/network/` unless they start with `src/state/`, `ggrs-ffi/` or
+`ggrs/`. Proposed replacements are in `docs/proposals.md` and are not part of TF.Net.
 
-If no `HelloAck` arrives within 3 s, the server is v0: Caps are empty, Hyperfold-only commands
-return `NotSupported`, and the client sends nothing else from v1. Today's server ignores `Hello`
-(tested as `client-unknown`). Features: `host_controls`, `bots`, `agreement`, `desync_v1`,
-`peer_control`, `relay_ws`, `synced_flags`. Examples:
-[Hello](../protocol/examples/v1/client/Hello.json), [HelloAck](../protocol/examples/v1/server/HelloAck.json),
-[PeerControl C→S](../protocol/examples/v1/client/PeerControl.json),
-[PeerControl S→C](../protocol/examples/v1/server/PeerControl.json) (server relay of a TFN envelope, base64).
+### 9.1 Lobby mods (`Lobby.Mods`, `CustomMod`)
 
----
+- **Model.** `Lobby.Mods: ICollection<CustomMod>` (`TF.EX.Domain/Models/WebSocket/Lobby.cs:24`);
+  `CustomMod{Name: string, Data: Dictionary<string,string>}` with the one well-known key
+  `CustomMod.VersionKey = "Version"` (`Lobby.cs:281-286`). On the wire: `"Mods":[{"Name":…,"Data":{…}}]`
+  inside the PascalCase lobby object, sent in `CreateLobby` (whole lobby) and `UpdateLobbySettings{mods}`.
+  The server stores and relays it unchanged.
+- **What the host writes** (`TF.EX.Patchs/Scene/MainMenu.cs`): when creating the lobby (`:730`, `:744`) and
+  when editing it (`:673-674`), in this order:
+  1. `CatalogLobbyMods` (`:2215-2237`): the list is cleared, then one entry per **owner of an enabled custom
+     variant** (a variant key `Owner/Title` whose title is enabled; owner = text before the first `/`),
+     `Data = {"Version": <owner's loaded FortRise version, or "">}` (version from
+     `ModCollections.GetVersion`, `TF.EX.Core/Api/ModCollections.cs:33-40`: the loaded mod whose
+     `meta.json` name matches, case-insensitive).
+  2. `AddWiderSetLobbyMod` (`:2195-2213`): only when Teuria.WiderSet's API resolves, one entry
+     `Name = "Teuria.WiderSet"`, `Data = {"IsWide": "True"|"False", "Version": <version or "">}`.
+  No other mod is listed by TF.EX. (Hyperfold adds its own `Hyperfold.Netplay` entry, §3.)
+- **What a joiner does with it.**
+  - Before joining (`EvaluateLobbyCompatibility`, `MainMenu.cs:1530-1564`, called at `:1499`; the lobby
+    list does the same at `:2060-2095` to grey out lobbies): for the `Teuria.WiderSet` entry,
+    `WiderSetModApiData.CanUseWiderSet` (`TF.EX.Common/Interop/IWiderSetModApi.cs:14-52`) refuses with
+    `"WIDERSET MOD MISSING VALUE"`, `"WIDERSET MOD REQUIRED"`, `"WIDERSET MOD ON WIDE REQUIRED"` or
+    `"WIDERSET MOD NOT WIDE REQUIRED"`; a lobby without mods refuses a wide joiner with
+    `"WIDERSET MOD ON OFF REQUIRED"` (`:1551`). Then every variant title of `GameData.Variants` must exist
+    locally, otherwise `"MISSING CUSTOM VARIANTS"` (`:1560`; `Lobby.MissingVariants` holds the missing ones).
+    These are the only **refusals** TF.EX derives from mods.
+  - After joining (`NotifyOnVersionMismatch`, `MainMenu.cs:2239-2261`, called at `:2341`): every entry with
+    a non-empty `Version` whose mod is loaded here with another version is listed as
+    `"<short name> <local> (HOST <host>)"`; the first one (+ `" +N MORE"`) is shown as a notification
+    `"… - MAY NOT WORK"`. An entry whose mod is not loaded here is skipped. **Nothing is refused.**
+- **Not compared:** any mod that is neither a variant owner nor WiderSet, DLLs, game files (see 9.3).
 
-## 10. v1: SessionAgreement (proposed)
+### 9.2 Desync-risk mods (`ModCollections.GetDesyncRiskMods`): local only
 
-One structure covers everything that must be identical on every peer before frame 0. It is
-proposed by the **lobby host** and validated by the server when it speaks v1. Each peer echoes
-its hash, and the match starts only when every hash matches. Schema: `protocol/schema/v1/agreement.json`.
-Example: [StartLobby-agreement](../protocol/examples/v1/server/StartLobby-agreement.json).
+`TF.EX.Core/Api/ModCollections.cs:57-99`. Over every loaded FortRise mod (`Interop.LoadedMods`), a mod is
+**exempt** when (`:66-71`): it has no DLL (`meta.DLL` empty), or it is netplay-safe by name (`:50-55`:
+`FortRise`, `FortRise.*`, or `NetplaySafeMods` `:16-23` = `TF.EX`, `TF.State`, `TF.Replay`,
+`TF.InputDisplayer`, `Teuria.WiderSet`), or it registered state events with TF.State
+(`ITfStateApi.HasStateEvents(name)`, `src/state/TF.State.Domain/Services/APIManager.cs:38`; a mod registers
+with `RegisterStateEvents(modName, key, save, load)`, `:52`). Exemption then spreads to every dependency and
+optional dependency of an exempt mod, until stable (`:73-92`). The rest, by name, are the risk mods.
 
-### 10.1 Contents
+Use: once, on entering the netplay menu, `WarnAboutDesyncRiskMods` (`TF.EX.Patchs/Engine/TFGame.cs:650-673`,
+called at `:642`) logs `Mods with desync risk in netplay: …` and shows `"NON-COSMETIC MODS CAN DESYNC
+NETPLAY"` + `"DETECTED: …"`. **Nothing is sent on the wire, nothing is compared between peers.**
 
-| Part | Fields | Source today |
-|---|---|---|
-| `match` | `room_id`, `index` (match number in the lobby) | implicit (the room) |
-| `authority_seat` | seat whose state is authoritative at 2 players (D3: lobby host) | — |
-| `net` (NetConfig) | `game_fps` (60, TowerFall's speed), `ticks_per_frame` (1 on our servers, 4 = TF.EX's 240/s), `prediction_window` (frames forecast; 0 = lockstep), `rollback_max` (= prediction window in GGRS, shown in frames and ticks), `input_delay_frames` + `input_delay_ms`, `max_input_delay_frames`, `digest_interval`, `desync_policy`, `disconnect_timeout_ms` | Hyperfold NETPLAY SETTINGS: TICKS PER GAME FRAME, GAME FRAMES PER SECOND, FRAMES FORECASTED, INPUT DELAY, MAX ROLLBACK (`NetplaySettings.cs:12-30,274-277`), today published as the lobby mod `Hyperfold.Netplay{Ticks,Forecast,Delay}` with `-1` = AUTO; TF.EX constants `NETPLAY_FPS=240`, `MAX_PREDICTION_FRAMES=15`, `GGRSConfig.InputDelay/MaxInputDelay` |
-| `state_schema` | `base` (`TF.State/0`), `hash`, `extensions[{id,version,hash}]` | `ITfStateApi.GetStateSchemaVersion()` = `"TF.State/1"` (a string only today) |
-| `input_schema` | `tfnet-input/0` (13.B) | implicit |
-| `rng` | `seed`, `streams[{name,seed}]` | `GameData.Seed` |
-| `content` | `game` (hash of the game executable + patch), `dlc`, `levels` (hash of the level XMLs actually used), `fortrise` version | `GameFilesIntegrity` (Windows only today, `GameFilesIntegrity.cs:16`), `Player.HaveModifiedGameFiles` |
-| `platform` | `math` (`TF.State.DeterministicMath/1`), `runtime` (`any`/`desktop`/`browser`) | `Player.Platform` |
-| `mods` | state/logic mods only: `{id, version, schema_ext, settings}` (12) | `Lobby.Mods` (partial) |
-| `dlls` | `set` (one hash over every compared DLL) and `count` (10.4) | none |
-| `hash` | SHA-256 of the canonical JSON of all the above, without `hash` | — |
+### 9.3 Game files and platform (`Player.HaveModifiedGameFiles`, `Player.Platform`)
 
-**AUTO is resolved by the host before sending.** The rule today is
-`NetplaySettings.Effective` (`NetplaySettings.cs:77-95`): ticks AUTO = 1; forecast AUTO = 0 when
-ticks = 1, otherwise 15; delay AUTO = 0 without another device (bots run on the host), otherwise
-`clamp(ceil(max(ping, 30) / 2 / (1000/60)) + 1, 1, 8)`. The agreement never contains AUTO.
-`input_delay_ms = round(input_delay_frames × 1000 / game_fps)`.
+- `Player.HaveModifiedGameFiles` (`Lobby.cs:242`) = `GameFilesIntegrity.IsModified`
+  (`TF.EX.Domain/Utils/GameFilesIntegrity.cs:16-18`: a scan of the game folder, **Windows only**; on other
+  OSes the list is empty, so `false`). `Player.Platform` (`Lobby.cs:244`) = `"Windows"`, `"Linux"`,
+  `"macOS"` or `"Unknown"` (`TF.EX.Domain/Utils/Platform.cs:5-9`). Both are written on every `UpdatePlayer`
+  (`TF.EX.Domain/Services/MatchmakingService.cs:468-472`) and on the host's own player at lobby creation
+  (`MainMenu.cs:741-742`).
+- Use, local warnings only: on the lobby screen, once per other player, `"<NAME> HAS MODIFIED GAME FILES -
+  NETPLAY MAY DESYNC"` and `"<NAME> IS PLAYING ON <PLATFORM> - NETPLAY MAY DESYNC"` when it differs from
+  ours (`MatchmakingService.cs:1811-1822`); the same two reasons again at match start
+  (`ShowMatchStartWarnings`, `:2641-2678`, called from `TF.EX.Patchs/Scene/Level.cs:228`); and our own
+  `"YOUR GAME FILES ARE MODIFIED - NETPLAY MAY DESYNC"` in the netplay menu (`TFGame.cs:675-686`).
+  **Nothing is refused.**
 
-**Canonical hash.** See 10.5 for the exact rules. Vectors: `protocol/vectors/agreement.json`,
-`netconfig.json`, `canonical-json.json`. The v1 agreement examples carry these real hashes.
+### 9.4 In-match desync detection: the GGRS checksum
 
-### 10.2 Handshake
+- **What is checksummed.** At each GGRS `SaveGameState` request TF.EX captures the state with TF.State
+  (`TFGame.cs:776-783`: `ExFlags.CurrentFrame = netplay_current_frame()`, `captured =
+  StateApi.Current.CaptureGameState()`, kept in `ExFlags.LastCapturedState`) and hands the bytes, as they
+  are, to ggrs-ffi (`NetplayManager.SaveGameState`, `TF.EX.Domain/Services/NetplayManager.cs:707-720`).
+  ggrs-ffi computes the checksum (`ggrs-ffi/core/src/neplay.rs:852-866`): **Fletcher-16** (`:1103-1113`:
+  `sum1 = (sum1 + byte) % 255`, `sum2 = (sum2 + sum1) % 255`, result `(sum2 << 8) | sum1`) over
+  `bincode::serialize` of the state bytes (bincode 1.3 encodes a `Vec<u8>` as its u64 little-endian length
+  followed by the bytes), widened to `u128`.
+- **When it is exchanged.** The session is built with `DesyncDetection::On { interval: 120 × fps / 60 }`
+  (`neplay.rs:35`, `:209-211`; at TF.EX's `NETPLAY_FPS = 240`, every 480 ticks = 2 s of game). GGRS
+  (`ggrs/src/sessions/p2p_session.rs:1405-1446`) sends, once a saved frame at or after the next interval is
+  confirmed, a `ChecksumReport{checksum: u128, frame}` (`ggrs/src/network/messages.rs:111-114`) to every
+  remote, and compares each received report with its own checksum of that frame once the frame is confirmed
+  (`:1370-1400`). A difference raises `GgrsEvent::DesyncDetected{frame, local_checksum, remote_checksum,
+  addr}`.
+- **What TF.EX does on `DesyncDetected`.** ggrs-ffi turns it into the event string `"DesyncDetected from
+  <addr> at frame <F> , local checksum <L> , remote checksum <R>"` (`ggrs-ffi/core/src/session.rs:93-100`,
+  `:240-247`). TF.EX logs it as a warning and calls `MatchReport.MarkDesync()`
+  (`NetplayManager.cs:478-482`). **The match goes on**: nothing is resynchronized, aborted or sent to the
+  server at that moment. When the match's replay is exported, a marked match uploads a report
+  `POST /report?group=…&name=…&kind=desync` (`TF.EX.Domain/MatchReport.cs:39-46`, `:90-104`; `kind` is
+  `desync` if marked, else `disconnect` when the match has no winner, else nothing; `crash` from
+  `OnCrash`; the group = sorted player names, set by `MatchReport.Begin`,
+  `TF.EX.Core/RoundLogic/NetplayRoundLogic.cs:119`).
+- **Sync test mode** (local test of determinism, not netplay): GGRS's `SyncTestSession` resimulates and
+  returns `MismatchedChecksum` ("Detected checksum mismatch during rollback on frame …",
+  `ggrs/src/error.rs:72-78`), which ggrs-ffi passes on as `"GGRSError : …"` (`neplay.rs:757-760`).
+  TF.EX (`NetplayManager.cs:538-583`) then compares the stored states of that frame field by field
+  (`SyncTestUtilsService.Compare`, `TF.State`'s `CompareStates`) and, in test mode, logs `Sync test desync
+  detected`, plays `ui_invalid` and returns to the title (`:551-568`). The non-test branch of the same
+  code (`Cross-peer desync detected`, back to the netplay menu, notification `"DESYNC DETECTED - match
+  ended"`, `:571-583`) is reached only if a P2P session ever returned that error; in a P2P session GGRS
+  reports a desync through the event above, not through this error.
 
-```
-host → server: UpdateLobbySettings / UpdatePlayer carry Player.Agreement {Hash, parts…}   (v0 carrier, ignored by old servers)
-server (v1): checks every seated Player.Agreement against the host's on join and before StartLobby
-             mismatch → JoinLobbyResponse{success:false, message:"MOD_MISMATCH: …"} (v0 carrier)
-                       or AgreementMismatch{seat, reason, diff} (v1 clients)
-server → all: StartLobby{agreement}
-peers (TFN, before GGRS sync): Agreement{hash, parts} to every peer
-             every peer equal → start; otherwise AgreementRefuse{reason, parts} and nobody starts
-```
+### 9.5 End-of-match report: `MatchEnded.checksum` and `frame`
 
-Refusal reasons: `NET_MISMATCH`, `SCHEMA_MISMATCH`, `MOD_MISMATCH`, `DLL_MISMATCH`,
-`CONTENT_MISMATCH`, `PLATFORM_MISMATCH`, `VERSION_MISMATCH`. A mismatch always produces an
-explicit refusal with the diff, never a silent desync. Examples:
-[UpdatePlayer with agreement](../protocol/examples/v1/client/UpdatePlayer-agreement.json),
-[AgreementMismatch mods](../protocol/examples/v1/server/AgreementMismatch.json),
-[AgreementMismatch DLLs](../protocol/examples/v1/server/AgreementMismatch-dll.json),
-[refusal through JoinLobbyResponse](../protocol/examples/v1/server/JoinLobbyResponse-mod-mismatch.json).
+`MatchmakingService.SendMatchEnded` (`MatchmakingService.cs:505-523`, from `NotifyMatchEnded` `:2778-2788`,
+once per match): `winner_seat`, `frame = ExFlags.CurrentFrame` (the frame of the last `SaveGameState`
+request), `checksum = LastStateChecksum()` (`:546-553`) = **SHA-256 of `ExFlags.LastCapturedState`, as
+uppercase hex** (`Convert.ToHexString`, 64 characters), or `null` when no state was captured (lockstep:
+TF.State captures nothing), `scores`, `stats`, `tower`. *Fork only:* the co-op end (`NotifyCoopEnded`,
+`:2762-2776`) sends `MatchEnded{frame}` only. The server compares the reports as described in §7
+(`match_report.rs`): checksums only at equal `frame`, `null` agrees with anything, a difference is logged.
+TF.EX itself never compares checksums from `MatchEnded`.
 
-A v0 peer (current TF.EX) in the lobby means there is no agreement: the match runs in v0 mode,
-with today's checks (14).
+### 9.6 Netplay settings TF.EX really sends and uses
 
-### 10.3 Mods in the agreement
+- **Input delay** is the only netplay setting on the wire. `Player.InputDelay: int?` (`Lobby.cs:246`),
+  in **GGRS frames at 240/s**, written on every `UpdatePlayer` as `GetEffectiveInputDelay()`
+  (`MatchmakingService.cs:472`; `NetplayManager.cs:934`: the session value if one was set, else
+  `NetplayPreferences.InputDelayFrames` = `ToFrames(InputDelay ms)` = `ceil(ms × 240 / 1000)`,
+  `TF.EX.Domain/Models/NetplayPreferences.cs:28,39,41`; default 20 ms → 5 frames).
+  In a series lobby the host's value wins: `Lobby.SeriesInputDelay` (`Lobby.cs:92`) =
+  the host player's `InputDelay`; the session uses it when set (`NetplayManager.cs:155`). Otherwise each
+  peer uses its own value: input delays are **not** agreed between peers.
+- **Local only, never sent:** `MaxInputDelay` (`NetplayManager.cs:156`: `ToFrames(332 ms)` = 80 frames,
+  `NetplayPreferences.cs:19`), `Fps = NETPLAY_FPS = 240` (`Models/Constants.cs:8`, `GGRSConfig.cs:7`),
+  `MAX_PREDICTION_FRAMES = 15` (`Constants.cs:10`), `ConnectionTimeoutMs = 30000` (`Constants.cs:15`,
+  `GGRSConfig.cs:8`). ggrs-ffi fixes the rest when it builds the session (`neplay.rs:193-211`, with
+  `scale(n) = n × fps / 60`): prediction window `scale(15)` = 60 ticks, rollback window `scale(45)`,
+  disconnect timeout 15 s, max frames behind `scale(50)`, catch-up speed `scale(4)`, desync interval §9.4.
+  Every peer runs the same build, so these agree by construction, not by negotiation.
+- Hyperfold's `Hyperfold.Netplay {Ticks, Forecast, Delay}` lobby entry (§3) is Hyperfold's, not TF.EX's:
+  TF.EX carries it in `Lobby.Mods` like any entry; it has no `Version` key, so `NotifyOnVersionMismatch`
+  skips it, and TF.EX reads nothing else from it.
 
-Only mods that **modify game state or logic** are listed, with exact version, schema extension
-hash and settings hash. Cosmetic, UI, local-only, page and input-remap mods are **not listed at
-all**, neither in the agreement nor in lobby messages. A DLL mod that did not declare itself is
-treated as state/logic-unknown: it is listed and compared by id + version, the safe default.
-Section 12 and `docs/tfnet-module.md` describe the declaration side.
+### 9.7 Peer input flags (*fork only*)
 
-### 10.4 DLLs in the agreement
-
-**Every loaded DLL that can affect state or logic is compared, whether or not it is a FortRise
-mod.**
-
-- **List.** After FortRise has loaded every mod, the peer enumerates
-  `AssemblyLoadContext.All` → `.Assemblies` (this covers each mod's `ModAssemblyLoadContext`, the
-  default context, and anything injected: BepInEx-style loaders, MonoMod patches), together with
-  the game files themselves: `TowerFall.exe` / `TowerFall.Patch.dll`, `FNA.dll`,
-  `FortRise.dll`. Dynamic assemblies (no location) are skipped. Their source is the DLL that
-  emitted them, which is compared. Game content files come from the `GameFilesIntegrity`
-  manifest.
-- **Exempt.** These are not compared: the .NET BCL of the running runtime (`System.*`,
-  `Microsoft.*` shipped with the runtime, matched by public key token), DLLs declared non-gameplay
-  through TF.Net's API (`NetMods.Declare(Kind = Cosmetic | LocalOnly)` or `[assembly: NetplayMod]`),
-  and an allowlist of the client runtime's own UI or platform DLLs, each pinned with its hash. The
-  allowlist is part of `tfnet-protocol`.
-- **Entry.** `{name, version, sha256}`. `sha256` is the hash of the file bytes. If no file is
-  available, the MVID is used.
-- **Field.** `dlls.set` = SHA-256 over the **distinct** lines `name:version:sha256\n` (UTF-8),
-  sorted by code point, concatenated; `count` = number of distinct lines. `sha256` is lowercase hex,
-  or `mvid:` + the MVID GUID without a file. Vectors: `protocol/vectors/dll-set.json`. Only the set hash and the count travel in the agreement. The per-DLL list
-  (`AgreementDetail`, [ex](../protocol/examples/v1/client/AgreementDetail.json)) is sent only after
-  a mismatch so that the server or host can compute the diff, which comes back in
-  `AgreementMismatch{reason:"DLL_MISMATCH", diff}`.
-- **Browser.** DLLs are baked into the page. The hash is the hash of the baked file the page
-  actually loaded, because the browser runtime knows its manifest (`aot-cache.js`:
-  `{path,size,sha256}`). AOT-compiled and JIT desktop builds of the same DLL hash the same
-  source file. Whether they *simulate* the same way is decided by `platform` (13.A), not by the
-  DLL hash.
-
-### 10.5 Hash rules (v1, with test vectors)
-
-These rules are implemented three times and pinned by `protocol/vectors/*.json`: the reference
-generator `protocol/conformance/generate_vectors.py` (Python standard library), TF.Net
-(`src/tfnet/TF.Net`, checked by `tests/TF.Net.Tests`), and the matchmaking server's test
-(`mm-tfnet/src/protocol_vectors.rs`). `generate_vectors.py --check` fails if a vector file differs.
-
-1. **Canonical JSON.** Object keys sorted by Unicode code point (= UTF-8 byte order; not UTF-16
-   order), no whitespace, a key appears once. Numbers are integers only, |n| ≤ 2^53−1, written
-   without fraction, exponent or leading `+`; any float or out-of-range integer is refused.
-   Strings are UTF-8; only `"` `\\` and the control characters below U+0020 are escaped, as
-   `\" \\ \b \f \n \r \t` or `\u00xx` (lowercase hex). Everything else, `/` and non-ASCII
-   included, is written as is. `true`, `false`, `null` as usual.
-2. **Hash.** `"sha256:" + lowercase hex` of SHA-256 over the canonical UTF-8 bytes.
-3. **Agreement hash.** The agreement without its `hash` member, after sorting its unordered sets
-   by code point: `mods` by `id`, `state_schema.extensions` by `id`, `rng.streams` by `name`,
-   `content.dlc`. Every other list keeps its order. Members are those of
-   `schema/v1/agreement.json`; a missing optional member is absent (not `null`).
-4. **Part hashes** (TFN `Agreement.parts`): `net`, `mods`, `content`, `rng`, `platform` = hash of
-   that member (after the sorting of rule 3); `state_schema` = `state_schema.hash`; `dlls` =
-   `dlls.set`.
-5. **NetConfig hash** = hash of the `net` object; all values resolved (no AUTO),
-   `input_delay_ms = round_half_away(input_delay_frames × 1000 / game_fps)`.
-6. **Mod settings** = hash of the mod's `MatchSettings` as an object of strings (`{}` when it
-   has none: `sha256:44136fa3…`).
-7. **State schema**: an extension declaration is `{"id": "{mod id}/{key}", "version": integer,
-   "fields": [{"name", "type", "role"[, "of"]}] | null}`; its `hash` = hash of that object.
-   `state_schema.hash` = hash of `{"base": base, "extensions": [{id, version, hash}] sorted by id}`.
-   A mod's `schema_ext` = hash of its own `[{id, version, hash}]` sorted by id, `null` without
-   extensions. Field types: `bool int32 uint32 int64 uint64 float double string bytes vector2 list
-   struct`; roles: `gameplay cosmetic bookkeeping`.
-8. **DLL set**: 10.4.
-
----
-
-## 11. v1: state schema, digests and desync handling (proposed)
-
-### 11.1 State schema
-
-TF.Net **describes** the game state and computes nothing. **State schema version 0 is TF.State's
-current captured model, as it is**: `GameState` (`src/state/TF.State.Domain/Models/GameState.cs`)
-and its children, with the same MessagePack integer keys, the same field names, and the same
-types, so that every snapshot TF.State produces today is a valid instance. The serializer is
-MessagePack + LZ4BlockArray (`StateSerialization.cs:7`). `docs/state-size.md` lists the types
-and sizes.
-
-The schema adds two annotations per field:
-- `role`: `gameplay` (it changes what happens next), `cosmetic` (rendering only: sprite timers,
-  sine counters, flashes, screen shake, background layers), or `bookkeeping` (statistics, event
-  logs);
-- `owner`: `TF.State` or the id of the mod that added it.
-
-**Extensions by mods.** A mod that keeps its own state registers it today through
-`ITfStateApi.RegisterStateEvents(modName, key, save, load)`, which stores opaque bytes in
-`GameState.AdditionnalData[mod/key]` (key 9). v1 keeps that storage and adds a declaration of the
-form `{id: "Mod.Id/key", version, fields?}`. `fields` is optional; without it the bytes are
-opaque and hashed whole. Extensions are namespaced by mod id, can only add, and never change a
-base field. The extension's `hash` = SHA-256 of its canonical declaration, and it enters
-`state_schema.extensions`. `state_schema.hash` = hash over the base schema version and the
-sorted extensions.
-
-### 11.2 Digest definition
-
-- **Light digest** (every `digest_interval` frames, default 60 = 1 s): xxHash64 (XXH64), seed 0,
-  over the `gameplay` fields of the schema, struct by struct in schema field order, starting at
-  the root. Encoding, all little-endian:
-  - `bool` 1 byte (0/1); `int32`/`uint32` 4 bytes; `int64`/`uint64` 8 bytes;
-  - `float`/`double` by IEEE bits, `-0.0` written as `+0.0`, every NaN as the quiet NaN
-    (`0x7FC00000` / `0x7FF8000000000000`); `vector2` = two floats (x, y);
-  - `string` = uint32 byte length + UTF-8; `bytes` = uint32 length + bytes (an opaque mod
-    extension is a `bytes` field); a null string/bytes/list = length `0xFFFFFFFF`;
-  - `list` = uint32 count + elements (entities in their stable capture order);
-  - `struct` (nested, nullable) = 1 presence byte (0 = null, then nothing) + its gameplay fields;
-  - cosmetic and bookkeeping fields write nothing, at any depth (a cosmetic struct is skipped whole).
-  The field list of schema v0 is in `docs/state-size.md` §3. TF.Net's `DigestWriter` fixes this
-  encoding; TF.State writes the live values with it.
-- **Full digest** (end of round, end of match, after a resync): xxHash64, seed 0, of the captured
-  snapshot bytes (MessagePack + LZ4). It replaces today's SHA-256 `checksum` in `MatchEnded`, as
-  `"full:" + 16 hex digits`.
-- **Digests on the wire**: 16 lowercase hex digits.
-- **Test vectors**: `protocol/vectors/digest.json`: XXH64 reference values, and a small sample
-  schema (every type, nested and null structs, a cosmetic struct, a null list) with four sample
-  states, their encoded bytes and their digests (a cosmetic-only change keeps the digest). The
-  real `TF.State/0` field list and a vector over a real `GameState` remain to do in TF.State.
-
-TF.State and the game binding compute the digests. TF.Net only defines them.
-
-### 11.3 Desync messages
-
-| Message | Dir | Fields | Example |
-|---|---|---|---|
-| `DesyncReport` | C→S | `match`, `frame`, `seat`, `digest`, `phase` suspected/confirmed/resolved/aborted, `authority_seat`, `resync_ms` | [ex](../protocol/examples/v1/client/DesyncReport.json) |
-| `DesyncVerdict` | S→C | `match`, `frame`, `action` resync/abort/drop, `authority_seat`, `drop_seats` | [ex](../protocol/examples/v1/server/DesyncVerdict.json) |
-| `MatchAborted` | C→S | `match`, `reason` desync/peer_left/timeout/agreement, `frame`, `scores` | [ex](../protocol/examples/v1/client/MatchAborted.json) |
-| TFN `StateDigest`, `DesyncNotice`, `ResyncPropose`, `ResyncHold`, `StateChunk`, `StateLoaded`, `Resume`, `Abort` | P↔P | §8.2 | |
-
-### 11.4 Desync state machine (shared spec)
-
-```
-InSync ──digest≠ at F──► Suspected (DesyncNotice, DesyncReport{suspected})
-Suspected ──next digest equal──► InSync
-Suspected ──next digest ≠──► Confirmed (DesyncReport{confirmed}); ranked: Confirmed at once
-Confirmed ──policy R1 (casual/co-op, D2)──► Resyncing: ResyncPropose(F' = confirmed frame + 2·delay)
-          → all hold at F' (ResyncHold) → authority StateChunk×n → StateLoaded{digest_full}
-          → Resume → InSync (DesyncReport{resolved, resync_ms})
-Resyncing ──timeout 5 s | digest still ≠ | 2nd desync < 30 s──► Aborting
-Confirmed ──policy R2 (ranked) / R1 failed──► Aborting: Abort{desync} + MatchAborted{scores at last agreed digest}
-Who is right: ≥ 3 peers → majority; 2 peers or a tie → authority_seat (D3); bots do not vote.
-```
-
-Exact rules (TF.Net `DesyncStateMachine`, a pure class; vectors `protocol/vectors/desync.json`, 10
-scenarios with the expected state, desynced seats, last agreed frame and actions after each event):
-
-- Events: `digests{at_ms, frame, {seat: digest}}` (every voting seat at a compared frame),
-  `resync_loaded{at_ms, matches}`, `tick{at_ms}`. States: `in_sync`, `suspected`, `confirmed`
-  (policy `log_only` only), `resyncing`, `aborted` (final).
-- Equal digests: `in_sync`, `last_agreed_frame = frame`, nobody desynced (also ends `suspected`
-  and `confirmed`).
-- Different digests, the right one = strict majority at ≥ 3 seats, otherwise the authority seat's
-  (the lowest voting seat if the authority did not vote). From `in_sync`: action `notice`, then
-  `report{suspected}` and `suspected`; with policy `abort` it is confirmed at once.
-  From `suspected`: confirmed. Confirmed = `report{confirmed}`, then by policy: `log_only` →
-  `confirmed`; `abort`, or a previous resync resolved less than 30 000 ms earlier → abort;
-  otherwise `resync{frame: F + 2·input_delay_frames, authority_seat}` and `resyncing`.
-- In `resyncing`, digests are ignored; `resync_loaded{matches:true}` → `report{resolved,
-  resync_ms}`, `last_agreed_frame` = the resync frame, `in_sync`; `matches:false` → abort; any
-  event at ≥ 5 000 ms after the resync started → abort.
-- Abort = `report{aborted}` + `abort{reason:"desync", frame: last_agreed_frame}` (null when no frame
-  was ever agreed), state `aborted`; later events do nothing.
-
----
-
-## 12. Mod declaration on the wire (proposed)
-
-The C# API is described in `docs/tfnet-module.md`. On the wire:
-
-- **v1 peers.** `Player.Agreement.StateMods = [{Id, Version, SchemaExt, Settings}]`, holding only
-  state/logic mods and undeclared DLL mods. The server or host compares these on join and before
-  `StartLobby`. A difference gives `MOD_MISMATCH` with the list:
-  `diff: [{id, host, peer}]`.
-- **v0 peers (current TF.EX).** These map onto today's `Lobby.Mods: [CustomMod{Name, Data}]`,
-  with `Name = id` and `Data = {"Version": version}` (`CustomMod.VersionKey`,
-  `Lobby.cs:281-286`). TF.EX already compares `Teuria.WiderSet` (`MainMenu.cs:1530-1564`) and
-  missing custom variants. Other entries are shown but not enforced. A v1 host therefore writes
-  its state/logic mods into `Lobby.Mods` as well, so that a v0 peer sees them.
-- **Today's local check that this replaces.** `ModCollections.GetDesyncRiskMods`
-  (`TF.EX.Core/Api/ModCollections.cs:57-99`) treats every loaded mod with a DLL as a risk unless
-  one of three things holds: it has no DLL (`:67`), it is in the hard-coded list
-  (`NetplaySafeMods`: TF.EX, TF.State, TF.Replay, TF.InputDisplayer, Teuria.WiderSet, and
-  `FortRise*`, `:16-23,50-55`), or it registered state events with TF.State (`HasStateEvents`,
-  `:69`). Exemption spreads to dependencies (`:73-92`). The result is only a local warning,
-  "NON-COSMETIC MODS CAN DESYNC NETPLAY" + "DETECTED: …"
-  (`TF.EX.Patchs/Engine/TFGame.cs:650-673`), plus "YOUR GAME FILES ARE MODIFIED - NETPLAY MAY
-  DESYNC" (`:675-686`). Nothing goes on the wire. Hyperfold works around it by registering an
-  *empty* state (`Hyperfold.Inner/Touch/NetplayDeclaration.cs`).
-
----
-
-## 13. More proposed sections
-
-**A. More agreement fields (proposed).** Most are already in 10.1: game content hash (executable
-version + DLC + level XMLs used), FortRise version, input schema version, and RNG streams (today one
-`GameData.Seed`; TF.State keeps a 4×u64 xoshiro state plus seed, `Models/Rng.cs`). Platform
-determinism: TF.State routes `sin/cos/atan2/pow` through `DeterministicMath` (fdlibm ports,
-`DeterministicMath.cs`) so that Windows and Linux agree. Browser WASM and desktop x64 must use the
-same baked math. Rule: peers may play together if `platform.math` is equal. `runtime` is
-informative until a cross-runtime synctest (G) proves browser and desktop identical, and until
-then the host may set `runtime` to restrict it.
-
-**B. Input schema `tfnet-input/0` (proposed).** It is the `Input` struct of 8.1: 9 buttons as
-booleans, `move_x/y` ∈ {−1,0,1}, `aim_axis` and `aim_right_axis` as floats (quantized to 1/256 is
-proposed for v1 to make the input bytes platform-independent), and `disconnected`. Bits 1-7 of
-`arrow_pressed` are synced flags, allowed only under feature `synced_flags`. Touch input is turned
-into the same struct by the page, so it is not part of the protocol. Bots are inputs of the host's
-device (local guests), and their inputs are sent like the host's own (`AddBot`, `msg.rs:246-249`).
-
-**C. Session phases (proposed).** `Lobby → Agreement → Loading → Playing → RoundEnd ⇄ Playing →
-MatchEnd → (Rematch → Agreement | ArcherSelect → Lobby)`, with `Paused` inside Playing.
-Synchronized events carry a frame number: pause/unpause and votes (synced flags, same frame
-everywhere), round end (the simulation itself), resync hold (F'). Loading is a barrier: GGRS
-sync starts only after every peer has loaded the level (TFN `Agreement` doubles as "ready").
-
-**D. One state transfer protocol (proposed).** `StateChunk`/`StateLoaded` (chunked ≤ 16 KiB,
-codec `TF.State/0+msgpack-lz4`, verified by full digest) is reused for desync resync (R1),
-reconnect/rejoin on one's own seat (epochs, 4.5 of the proposal), and spectator late join
-(today TF.EX's own catch-up).
-
-**E. Diagnostics (proposed).** On a confirmed desync, each peer dumps its state at F using the
-schema, and a field-level diff (TF.State already has `StateDiff.cs`) names the first diverging
-field. The dump is uploaded with `POST /report?kind=desync`, and `DesyncReport` links to it.
-
-**F. Replay format (proposed).** A replay = SessionAgreement + input log + digests. TF.Replay or any
-replay tool reads that format, and nothing in TF.Net depends on a replay tool.
-
-**G. Test harness (proposed).** A headless network simulator with 2-4 peers, latency, jitter and
-loss injection. Synctest mode rolls back every frame and compares digests. It runs in CI on every
-protocol or state schema change, together with the conformance tests of this branch.
-
-**H. Time sync and slow peers (proposed).** GGRS's frame advantage (`QualityReport`) remains the
-time sync. A device that cannot keep `game_fps × ticks_per_frame` stalls everyone in lockstep. v1
-lets the host renegotiate `input_delay` only at a round boundary (a new agreement hash with the
-same base, echoed by everyone) instead of mid-round.
-
-**I. Security and limits (proposed).** Identity is `hf:NAME#secret`, and the secret is never sent
-to peers (the server shows NAME only, `identity.rs`). Limits: one `/ws` per IP, cooldowns (profile
-250 ms, leaderboard 2 s, private join 3 s), relay rate limit, 16 KiB per TFN message, 32 MiB per
-report. Malformed messages are logged and dropped (server) or ignored (TF.EX). P2P cannot prevent
-state tampering: digests only detect it, which is why ranked aborts (R2) instead of resyncing.
-
-**J. Transport fallback order (proposed).** Direct WebRTC → WebRTC through TURN → server relay
-(UDP on desktop; WebSocket-framed relay for browsers, section 6). Browser and desktop peers can
-mix through WebRTC (desktop matchbox_socket speaks the same signaling).
+The fork sends host UI flags in bits 1-7 of `Input.arrow_pressed` (`TF.EX.Patchs/Engine/TFGame.cs:741-743`,
+`HostUi.InputFlags`, `TF.EX.Domain/Context/HostUi.cs:33`) and reads bit 0 only as the arrow button
+(`TF.EX.Domain/Models/Input.cs:139`). Upstream v0.31.0 reads `arrow_pressed` as a bool; a fork peer and an
+upstream peer must therefore not play together while flags are set. TF.EX has no capability exchange that
+would detect this.
 
 ---
 
 ## 14. Compatibility with current TF.EX (hard requirement)
 
-TF.Net v0 is **exactly** what the current TF.EX sends and receives. This means our fork 9cd7261 and
-upstream v0.31.0. The fork adds only the host-control classes (`HostControlMessages.cs`) and does
-not change any shared message. Where TF.Net's definition and TF.EX's wire format differ, TF.EX
-wins.
+TF.Net is **exactly** what the current TF.EX sends, receives and does: our fork 9cd7261 and upstream v0.31.0.
+The fork adds only the host-control classes (`HostControlMessages.cs`), the co-op `MatchEnded{frame}` and
+the input flags of §9.7, and does not change any shared message. Where TF.Net's description and TF.EX
+differ, TF.EX wins and the description is fixed.
 
 Checklist (✔ = checked by a test in this branch):
 
@@ -762,40 +515,28 @@ Checklist (✔ = checked by a test in this branch):
   `RankedSeats[].Bot`, `Leaderboard.*.provisional`, `PlayerProfile.profile.{provisional,matches}`
   and `EnterQuickPlay.opponents` dropped by TF.EX.
 - ✔ Field-less server messages are dispatched by TF.EX on their tag only (`tfex_tag_only`), so
-  TF.EX never has to read `{}`. **Rule:** a v1 server must never give a field-less v0 message a
-  form that TF.EX would deserialize.
-- ✔ v1 server messages do not start with a tag that TF.EX dispatches on (`tfex_ignores`), except
-  `StartLobby{agreement}`, where TF.EX reads only the tag by design.
-- ✔ v1 fields on v0 messages (`Player.Agreement`) are dropped by TF.EX without error
-  (`UpdatePlayer-agreement.json`).
-- Nothing v1 is required to play with a current TF.EX peer. Without `HelloAck`, or with a v0 peer
-  in the lobby, a TF.Net peer runs in v0 mode: no agreement, no digests, no TFN, today's
-  `MatchEnded` checksum rules.
-- The state schema v0 is TF.State's current model with no field renamed. Extensions add and never
-  change.
-- Mod and DLL lists map to `CustomMod{Name, Data{Version}}` for v0 peers (section 12).
-- Synced flags in `arrow_pressed` bits 1-7 are only used between peers with `synced_flags`
-  (an official TF.EX reads any bit as a press).
-
-**Migration order** (see `docs/tfnet-module.md` §6): TF.Net comes first, as definitions + an
-adapter over **unmodified** TF.EX classes and services, with no behaviour change. TF.EX is
-refactored only afterwards.
+  TF.EX never has to read `{}`. **Rule:** a server must never give a field-less message a form
+  that TF.EX would deserialize.
+- ✔ `protocol/examples` holds only v0 (TF.EX's wire format): `tests/ProtocolTests` and `tests/TF.Net.Tests`
+  fail on any other version; `protocol/proposals/` is read by no test.
+- ✔ TF.Net's v0 records write every v0 example back unchanged (`tests/TF.Net.Tests`), and the adapter maps
+  TF.EX's models to them and back (`tests/TF.Net.TfEx.Tests`, with TF.EX's own serializer).
+- ✔ TF.Net references only the BCL (`tests/TF.Net.Tests`, dependency checks).
 
 ---
 
 ## 15. Example and schema index
 
-`protocol/examples/manifest.json` is the index (113 examples: 48 client, 39 server, 7 signaling,
-8 relay, 11 TFN). Run:
+`protocol/examples/manifest.json` is the index (88 examples: 41 client, 32 server, 7 signaling, 8 relay).
+Run:
 
 ```sh
 python3 -I protocol/conformance/validate_examples.py protocol            # schemas (jsonschema ≥ 4.18)
 # Rust (mm-tfnet), as on cloudphone-deploy:
-docker run --rm -v $PWD:/src -w /src -e CARGO_TARGET_DIR=/src/target-docker mm-hf-builder cargo test protocol_examples
-# C# (TF.EX fork): needs the game's reference assemblies in $ModLoaderPath (never committed)
+docker run --rm -v $PWD:/src -w /src -e CARGO_TARGET_DIR=/src/target-docker mm-hf-builder cargo test
+# C# (TF.EX fork): ProtocolTests and TF.Net.TfEx.Tests need the game's reference assemblies in $ModLoaderPath (never committed)
 dotnet build tests/ProtocolTests -c Release -p:ModLoaderPath=<refs> && dotnet tests/ProtocolTests/bin/Release/net10.0/ProtocolTests.dll protocol
-# v1 vectors: reference generator (stdlib), then TF.Net (no game reference needed) and the server
-python3 -I protocol/conformance/generate_vectors.py protocol --check
+dotnet build tests/TF.Net.TfEx.Tests -c Release -p:ModLoaderPath=<refs> && dotnet tests/TF.Net.TfEx.Tests/bin/Release/net10.0/TF.Net.TfEx.Tests.dll protocol
+# TF.Net (no game reference needed)
 dotnet build tests/TF.Net.Tests -c Release && dotnet tests/TF.Net.Tests/bin/Release/net10.0/TF.Net.Tests.dll protocol .
-docker run … mm-hf-builder cargo test protocol_vectors
 ```

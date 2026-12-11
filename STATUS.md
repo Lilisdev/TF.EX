@@ -42,3 +42,19 @@ Finding: TF.EX sends empty messages as [] ({"GetLobbies":[]}); serde accepts it 
 - [todo] Decide where TF.Net.TfEx ships (inside TF.EX's folder at T3?) and confirm code-point key order for JS consumers
 - [todo] Browser measurement still missing: 4 players, phone, AOT
 - [todo] Confirm: TF.Net.TowerFall stays out of TF.Net (peer implementation); Hyperfold.Inner declared Gameplay
+
+## Worklist M3-spec (parent steering 11/12: "TF.Net must invent nothing, it only specifies TF.EX") — done
+- [done] docs/protocol.md: §0-8 (v0 as spoken) + §14-15 kept; every invented part moved to docs/proposals.md ("NOT part of TF.Net: proposals only, nothing implemented in TF.EX")
+- [done] new §9: TF.EX's own mechanisms with file:line (lobby CustomMod list + WiderSet/variant checks + version notice, GetDesyncRiskMods, game files/platform warnings, GGRS Fletcher-16 checksum every 120*fps/60 ticks + DesyncDetected handling (log + desync report, match goes on), MatchEnded checksum = uppercase SHA-256 of last captured state, Player.InputDelay = the only netplay setting on the wire, fixed GGRS settings, fork-only input flags)
+- [done] protocol/: 25 v1 examples + v1 schemas + vectors + generate_vectors.py -> protocol/proposals/ (read by no test); v0 StartLobby schema no longer refers to v1; MatchEnded.json checksum fixed to uppercase (TF.EX writes Convert.ToHexString); mirrored byte-identical in /tmp/mm-tfnet
+- [done] src/tfnet: kept TF.Net (v0 records, BCL only, no ProjectReference) + TF.Net.TfEx adapter; TF.Net.Api, Agreement, Desync, State, CanonicalJson, V1/TFN messages, Player.Agreement, TfExV0.ToTfEx(StateMod) -> src/tfnet-proposals/ (no csproj: excluded from builds) or deleted
+- [done] docs/tfnet-module.md rewritten ("TF.Net = the specification of TF.EX's network behaviour and wire format, plus conformance tests"; shipping as a mod out of scope)
+- [done] tests (cloudphone-deploy, DOTNET_ROLL_FORWARD=Major, refs ~/twm-refs/run/FortRise as in M1): TF.Net.Tests 119 passed/0; ProtocolTests 66 checks, 48/51 classes, 0 failures; TF.Net.TfEx.Tests 36 round trips/0; negative check (a v1 example put back in examples/) fails both suites as expected; Rust mm-tfnet cargo test 91 passed/0 (protocol_vectors removed from the build); validate_examples.py 88 examples, 0 failures
+- [dropped] Lili.TF.Net FortRise mod packaging (hyperfold tfnet-m3 left as WIP 184b6b3, not to merge)
+
+Decisions (safest defaults, no question asked):
+- S1: invented C# code kept, not deleted, under src/tfnet-proposals/ without a project file (cheaper to revive; nothing compiles it).
+- S2: mm-tfnet/src/protocol_vectors.rs deleted from the tree (git history 6f6a6d1 keeps it): the server must not test invented rules.
+- S3: line refs are the fork's (9cd7261); upstream v0.31.0 has the same logic at nearby lines; fork-only items marked.
+- S4: libs/ (stripped refs, tracked by upstream) cannot run the tests (TypeLoadException): the test runs use ~/twm-refs/run/FortRise, as M1 did.
+- S5: docs/state-size.md kept (measurements of TF.State as it is), its LightDigest part marked as a proposal.

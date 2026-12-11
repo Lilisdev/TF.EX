@@ -6,9 +6,7 @@ var repoRoot = args.Length > 1 ? args[1] : Path.GetFullPath(Path.Combine(protoco
 
 var check = new Check();
 DependencyTests.Run(check, repoRoot);
-VectorTests.Run(check, protocol);
 ExampleTests.Run(check, protocol);
-AgreementModsTests.Run(check);
 
 foreach (var failure in check.Failures) Console.WriteLine("FAIL " + failure);
 Console.WriteLine($"{check.Passed} checks passed, {check.Failures.Count} failures");

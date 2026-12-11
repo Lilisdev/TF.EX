@@ -2,7 +2,9 @@
 
 Status: sections 1-3 are estimates from code only, done offline; section 2.1 adds the parent's
 browser measurement (M0), which supersedes the size estimate. The paths below are under `src/state/TF.State.Domain` unless stated otherwise.
-TF.Net only *defines* the schema and the digest. TF.State computes both.
+**Note (11/12):** the LightDigest and the state schema of section 3 are proposals (`docs/proposals.md` §11),
+not part of TF.Net and not implemented in TF.EX. What TF.EX checksums today is in `docs/protocol.md` §9.4
+(Fletcher-16 of the captured state, inside GGRS). Sections 1-2 are measurements of TF.State as it is.
 
 ## 1. What is captured, and how
 
@@ -79,7 +81,7 @@ Reading:
 
 ## 3. What the LightDigest should hash
 
-The definition is in `docs/protocol.md` §11.2: xxHash64 over the `gameplay`-role fields, in schema
+The proposed definition is in `docs/proposals.md` §11.2: xxHash64 over the `gameplay`-role fields, in schema
 order, values in little-endian, with `-0.0` normalized. These fields are read **from the live
 objects TF.State already reads in `GetState`**, without building `GameState` and without
 serializing.
@@ -133,6 +135,6 @@ browser part).
 - Schema v0 = the `[MessagePackObject]` models listed above, unchanged (keys, names, types). Each
   field gets a `role` annotation following 3.1/3.2. The annotation lives in the schema, not in
   TF.State's code.
-- The encoding and XXH64 are pinned by `protocol/vectors/digest.json` over a small sample schema
+- The encoding and XXH64 are pinned by `protocol/proposals/vectors/digest.json` over a small sample schema
   (M2). Still open: the real `TF.State/0` field list as a schema file, and a vector over a
   hand-built `GameState` (2 players, 3 arrows) computed by TF.State.

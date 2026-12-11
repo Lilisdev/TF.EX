@@ -3,8 +3,9 @@ using System.Text.Json.Serialization;
 namespace TF.Net.Messages.V0;
 
 /// <summary>
-/// Body of <c>{"MatchEnded": …}</c> (C→S, docs/protocol.md §7). <see cref="Checksum"/> is the SHA-256 hex of
-/// the last captured state, null in lockstep; v1 fills it with <c>"full:" + xxHash64 hex</c>.
+/// Body of <c>{"MatchEnded": …}</c> (C→S, docs/protocol.md §7). <see cref="Checksum"/> is the SHA-256 hex
+/// (uppercase, <c>Convert.ToHexString</c>) of the last state TF.State captured, null when none was captured
+/// (TF.EX <c>MatchmakingService.LastStateChecksum</c>).
 /// </summary>
 public sealed record MatchEnded
 {

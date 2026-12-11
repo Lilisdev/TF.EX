@@ -1,4 +1,3 @@
-using TF.Net.Agreement;
 using Ex = TF.EX.Domain.Models.WebSocket;
 using ExClient = TF.EX.Domain.Models.WebSocket.Client;
 using ExServer = TF.EX.Domain.Models.WebSocket.Server;
@@ -87,7 +86,6 @@ public static class TfExV0
         LocalIndex = player.LocalIndex,
     };
 
-    /// <summary>TF.EX's Player has no v1 Agreement member: it is dropped, as TF.EX drops it on read.</summary>
     public static Ex.Player ToTfEx(V0.Player player) => new()
     {
         Name = player.Name,
@@ -139,16 +137,6 @@ public static class TfExV0
     {
         Name = mod.Name,
         Data = new Dictionary<string, string>(mod.Data),
-    };
-
-    /// <summary>
-    /// A v1 state/logic mod as a v0 lobby entry (docs/protocol.md §12): <c>Name = id</c>, <c>Data = {Version}</c>,
-    /// so that a v0 peer (today's TF.EX) sees it in <c>Lobby.Mods</c>.
-    /// </summary>
-    public static Ex.CustomMod ToTfEx(StateMod mod) => new()
-    {
-        Name = mod.Id,
-        Data = new Dictionary<string, string> { [Ex.CustomMod.VersionKey] = mod.Version },
     };
 
     public static V0.EndGameVote ToNet(Ex.EndGameVote vote) => new() { RoomPeerId = vote.RoomPeerId, Choice = vote.Choice };
