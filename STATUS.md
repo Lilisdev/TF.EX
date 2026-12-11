@@ -1,6 +1,24 @@
 # TF.Net — status (worker)
 
-## Worklist M2 (current)
+## Worklist M4 (user 11/12: "TF.Net doit parler de TF.EX uniquement dans son Readme, d'un point de vue protocol et code, la dépendance sera dans l'autre sens") — done
+- [done] Baseline at 8250b1e (cloudphone-deploy): TF.Net.Tests 119/0, ProtocolTests 66 checks 48/51 classes 0 fail, TF.Net.TfEx.Tests 36 round trips/0 (the brief's 75/42 are the M1/M2 figures; M3 already brought them to 66/36)
+- [done] tfnet/ self-contained: README.md (the only file naming TF.EX: what TF.Net is, TF.EX = first implementation, where its conformance tests live, version mapping), docs/ (protocol, proposals, state-size, tfnet-module), protocol/, src/TF.Net, tests/TF.Net.Tests, proposals/ (C# + v1 examples/schemas/vectors under proposals/protocol)
+- [done] Aligned with the already-published neutral TF.Net (github.com/Lilisdev/TF.Net aa26df8, by another session): tfnet/protocol, tfnet/docs/protocol.md, tfnet/src are byte-identical to it; tfnet/protocol is byte-identical to mm-tfnet fa489c9 (manifest format 2, key "parse", no tfex keys)
+- [done] TF.EX side depends on TF.Net: src/network/TF.EX.Net (adapter TfExV0, ProjectReference tfnet/src/TF.Net + TF.EX.Domain), tests/TF.EX.Protocol.Tests (was tests/ProtocolTests), tests/TF.EX.Net.Tests (was tests/TF.Net.TfEx.Tests); TF.EX's expectations (old manifest keys tfex, tfex_dropped, tfex_added, tfex_tag_only) now in tests/TF.EX.Protocol.Tests/TfExExpectations.cs; TF.EX code references (old protocol.md §9 file:line) in docs/tfex-conformance.md
+- [done] Naming + dependency test in tfnet/tests/TF.Net.Tests/DependencyTests.cs (case-insensitive scan for TF.EX / TfEx / TF-EX / DShad outside README.md, bin, obj, .git; TF.EX.Domain / TF.EX.Net references forbidden)
+- [done] Validation (cloudphone-deploy, DOTNET_ROLL_FORWARD=Major, refs ~/twm-refs/run/FortRise): TF.Net.Tests 124/0 (119 + 5 naming checks); TF.EX.Protocol.Tests 66 checks, 48/51 classes, 0 failures; TF.EX.Net.Tests 36 round trips/0; validate_examples 88/0; proposals generate_vectors --check 7/0. Negative checks fail as expected: "TF.EX" planted in tfnet/docs/protocol.md, "tfex" in a .cs, "TfEx" in proposals/README.md, a TF.EX.Domain ProjectReference in TF.Net.csproj, a v1 example (TF.Net.Tests + TF.EX.Protocol.Tests), a corrupted LobbyUpdate example (TF.EX.Net.Tests + TF.EX.Protocol.Tests); all green again after restore
+- [done] protocol identical: diff -rq tfnet/protocol /tmp/mm-tfnet/protocol empty; mm-tfnet needs no change (fa489c9 already neutral)
+- [pending] Rust cargo test not re-run: mm-tfnet unchanged since fa489c9 (its commit reports cargo test 91/0); cloudphone-deploy load ~19 (> 9.5) and docker needs the radix sudo route
+- [done] git diff vs 8250b1e under src/network: only new files (src/network/TF.EX.Net/*); src/state untouched
+
+Decisions M4 (safest defaults, no question asked):
+- D1: follow the published TF.Net (manifest format 2, key "parse", "extended"/"base-only" vocabulary) instead of inventing client_* manifest keys; TF.EX-specific expectations live on TF.EX's side.
+- D2: tfnet/protocol stays exactly the shared copy; the proposals' protocol files moved to tfnet/proposals/protocol (vectors regenerated: example mod id "DShad.TF.EX" renamed "Example.Netcode", which changes two proposal hashes; nothing reads them).
+- D3: TF.EX.slnx unchanged (it never listed the TF.Net/test projects; they build by path).
+- D4: TF.EX.Net.Tests compiles TfExExpectations.cs by link from TF.EX.Protocol.Tests (no new shared project).
+- D5: ntfy not sent (task rule "no ntfy"); progress kept here.
+
+## Worklist M2
 - [done] Read protocol.md / tfnet-module.md / state-size.md / PROPOSAL 2.2+5
 - [done] src/tfnet/TF.Net.Api + TF.Net: records/interfaces (NetModDeclaration/Kind/StateExtension, SessionAgreement/NetConfig, StateSchema, digest contract, desync state machine, v1 messages); BCL only
 - [done] Dependency test (tests/TF.Net.Tests) (System.Reflection.Metadata): only System.*/netstandard/mscorlib/TF.Net.Api
@@ -39,7 +57,7 @@ Finding: TF.EX sends empty messages as [] ({"GetLobbies":[]}); serde accepts it 
 ## Open (not in this task's scope; for the parent)
 - [todo] LightDigest vector over a real GameState + TF.State/0 field-list schema file (needs TF.State)
 - [todo] Decide schema base name: "TF.State/0" (docs/TF.Net) vs GetStateSchemaVersion() "TF.State/1"
-- [todo] Decide where TF.Net.TfEx ships (inside TF.EX's folder at T3?) and confirm code-point key order for JS consumers
+- [done 11/12 M4] TF.Net.TfEx shipped on TF.EX's side as src/network/TF.EX.Net; [todo] confirm code-point key order for JS consumers
 - [todo] Browser measurement still missing: 4 players, phone, AOT
 - [todo] Confirm: TF.Net.TowerFall stays out of TF.Net (peer implementation); Hyperfold.Inner declared Gameplay
 
