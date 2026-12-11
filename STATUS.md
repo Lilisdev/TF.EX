@@ -10,6 +10,8 @@
 - [done] protocol identical: diff -rq tfnet/protocol /tmp/mm-tfnet/protocol empty; mm-tfnet needs no change (fa489c9 already neutral)
 - [pending] Rust cargo test not re-run: mm-tfnet unchanged since fa489c9 (its commit reports cargo test 91/0); cloudphone-deploy load ~19 (> 9.5) and docker needs the radix sudo route
 - [done] git diff vs 8250b1e under src/network: only new files (src/network/TF.EX.Net/*); src/state untouched
+- [done] Commit 61d0b24 (fork, tfnet-m1); mm-tfnet: no commit needed (head fa489c9)
+- [todo] (parent) push 61d0b24; optionally re-run mm-tfnet cargo test when load < 9.5
 
 Decisions M4 (safest defaults, no question asked):
 - D1: follow the published TF.Net (manifest format 2, key "parse", "extended"/"base-only" vocabulary) instead of inventing client_* manifest keys; TF.EX-specific expectations live on TF.EX's side.
