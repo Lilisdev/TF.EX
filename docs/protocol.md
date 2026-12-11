@@ -351,8 +351,10 @@ This section specifies TF.EX's own mechanisms, as they are. Nothing here is new:
 the code. Line numbers are those of the TF.EX fork at 9cd7261; upstream v0.31.0 (d6ff59f) has the same
 logic at nearby lines (the fork's 28 commits move code in `MainMenu.cs` and `MatchmakingService.cs` but do
 not change these rules), except the two items marked *fork only*. Native side: ggrs-ffi
-(`Fcornaire/ggrs-ffi` 2f8a45a) and its GGRS fork (`Fcornaire/ggrs` c510c22, pinned by ggrs-ffi's
-`Cargo.lock`). Paths are relative to `src/network/` unless they start with `src/state/`, `ggrs-ffi/` or
+(`Fcornaire/ggrs-ffi` 2f8a45a) and its GGRS fork (`Fcornaire/ggrs` c510c22). ggrs-ffi has no committed
+`Cargo.lock` (its `core/Cargo.toml` asks for branch `develop`); c510c22 is the commit inside the binaries
+TF.EX 0.31.0 ships (`Unmanaged/linux-x64/libggrs_ffi.so` and `win-x64/ggrs_ffi.dll` carry the Cargo
+checkout path `git/checkouts/ggrs-…/c510c22`), with `matchbox_socket` 0.15.0. Paths are relative to `src/network/` unless they start with `src/state/`, `ggrs-ffi/` or
 `ggrs/`. Proposed replacements are in `docs/proposals.md` and are not part of TF.Net.
 
 ### 9.1 Lobby mods (`Lobby.Mods`, `CustomMod`)
