@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Adapter between TF.EX's existing WebSocket models (TF.EX.Domain, unchanged) and TF.Net's v0 records
+	     (tfnet/src/TF.Net). TF.EX depends on TF.Net, never the reverse (docs/tfex-conformance.md).
+	     Build: dotnet build -p:ModLoaderPath=<dir with TowerFall.Patch.dll, FNA.dll> (TF.EX.Domain needs the
+	     game's reference assemblies to compile; they are never committed). -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<RootNamespace>TF.EX.Net</RootNamespace>
+		<ModEnablePublish>false</ModEnablePublish>
+		<ModEnableZip>false</ModEnableZip>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="FortRise.Configuration" Version="1.5.6" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\tfnet\src\TF.Net\TF.Net.csproj" />
+		<ProjectReference Include="..\TF.EX.Domain\TF.EX.Domain.csproj" />
+	</ItemGroup>
+
+</Project>
