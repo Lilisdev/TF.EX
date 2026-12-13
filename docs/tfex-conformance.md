@@ -17,8 +17,11 @@ fork's; upstream has the same logic at nearby lines, except the items marked *fo
 | Conformance of TF.EX's own models (TF.EX's MessagePack serializer) with every example | `tests/TF.EX.Protocol.Tests` | `TF.EX.Domain`; reads `tfnet/protocol` |
 | Round trips TF.EX ⇄ TF.Net through the adapter, both directions | `tests/TF.EX.Net.Tests` | `src/network/TF.EX.Net`; reads `tfnet/protocol` |
 
-TF.EX's other projects and `TF.EX.slnx` are unchanged; the projects above are built by path (they need
-`-p:ModLoaderPath=<dir with TowerFall.Patch.dll, FNA.dll>`, never committed).
+TF.EX's other projects are unchanged and its own projects reference neither `TF.EX.Net` nor `TF.Net`. `TF.EX.slnx`
+lists the four projects above (folders `/tfnet/` and `/tests/`) so that the fork stays mergeable with upstream
+and an IDE builds them; they can also be built by path. Every project that references `TF.EX.Domain` needs
+`-p:ModLoaderPath=<dir with TowerFall.Patch.dll, FNA.dll>` (the game's assemblies are never committed);
+`tfnet/` builds with no game reference.
 
 ## 2. How the TF.EX tests read the manifest
 
