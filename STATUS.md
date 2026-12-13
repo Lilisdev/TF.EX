@@ -1,5 +1,14 @@
 # TF.Net — status (worker)
 
+## Worklist M5 (user: reconcile tfnet/extract, verify, push PR #3; then LightDigest/TF.State; parent steering 11/12: TF.Net named by protocol = TF.Net.Game/Lobby/Matchmaking)
+- [done] Read STATUS.md, fetch origin, prove the 3 upstream tfnet/extract commits are contained in tfnet-m1
+- [todo] Merge origin/main (ec066f6, FortRise 5.5.0 bump) into tfnet-m1, conflicts resolved as the union (upstream fix + local Hyperfold work)
+- [todo] Merge origin/tfnet/extract (008e13d) into tfnet-m1; local M2-M4 state wins on the 8 differing files; tfnet/protocol must stay byte-identical to the published neutral copy
+- [todo] Verify: TF.Net.Tests (>=124/0), TF.EX.Protocol.Tests (66 checks, 48/51), TF.EX.Net.Tests (36/0) on cloudphone-deploy (DOTNET_ROLL_FORWARD=Major, refs ~/twm-refs/run/FortRise) or locally
+- [todo] Push tfnet-m1:tfnet/extract (fast-forward only) and confirm with gh pr view 3
+- [todo] LightDigest vector over a real GameState + TF.State/0 field-list schema file (or write down the exact blocker)
+- [todo] M5 split by protocol: docs matchmaking.md/lobby.md/game.md + protocol.md as index; namespaces TF.Net.Matchmaking/Lobby/Game; examples+vectors under protocol/{matchmaking,lobby,game}; per-message old->new mapping table in STATUS.md
+
 ## Worklist M4 (user 11/12: "TF.Net doit parler de TF.EX uniquement dans son Readme, d'un point de vue protocol et code, la dépendance sera dans l'autre sens") — done
 - [done] Baseline at 8250b1e (cloudphone-deploy): TF.Net.Tests 119/0, ProtocolTests 66 checks 48/51 classes 0 fail, TF.Net.TfEx.Tests 36 round trips/0 (the brief's 75/42 are the M1/M2 figures; M3 already brought them to 66/36)
 - [done] tfnet/ self-contained: README.md (the only file naming TF.EX: what TF.Net is, TF.EX = first implementation, where its conformance tests live, version mapping), docs/ (protocol, proposals, state-size, tfnet-module), protocol/, src/TF.Net, tests/TF.Net.Tests, proposals/ (C# + v1 examples/schemas/vectors under proposals/protocol)
