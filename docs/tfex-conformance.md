@@ -225,3 +225,45 @@ Expected today: `TF.EX.Protocol.Tests` 66 checks, 48/51 TF.EX message classes co
 `TF.EX.Net.Tests` 36 round trips over 11 TF.EX message classes, 0 failures. A change of TF.EX's wire format or
 of a mechanism of T9 is a change of TF.Net: update `tfnet/protocol` (then the same copy in the matchmaking
 server), `tfnet/docs/protocol.md`, TF.Net's records if they mirror the model, and the line references here.
+
+## 6. The mode id change (upstream `main` `2454001`): proposal, not merged here
+
+Upstream `main` changed a v0 field's type. `2454001` "feat: mods' game modes online" (already in `1909ea0`,
+i.e. not part of the FortRise 5.5.0 bump of `ec066f6`) makes `GameData.Mode` a string:
+
+- `src/network/TF.EX.Domain/Models/WebSocket/Lobby.cs:142` — `public string Mode` (an id, default
+  `NetplayGameModes.LastManStanding`), where this branch has `public int Mode` (a `TowerFall.Modes` value);
+  `:95` `IsTeamMode` reads the registry instead of casting the integer;
+- `src/network/TF.EX.Domain/Interop/NetplayGameModes.cs` (new) — the registry, `MaxIdLength = 64`, a mod's
+  mode id is `"ModName/GameMode"`, `IdOf(TowerFall.Modes)` is the only value→id mapping;
+- `868224f` — a replay records the mode id too.
+
+Consequences for TF.Net, which is why this branch does **not** merge `main`: the wire changes, so v0's 11
+examples (`"Mode": 3`), `tfnet/protocol/schema/v0/lobby.json:96-98` and the `GameData` record are stale, and
+`TF.EX.Protocol.Tests` / `TF.EX.Net.Tests` read every example through TF.EX's own models — they cannot stay
+green while `tfnet/protocol` says integer. `tfnet/protocol` is byte-identical to the published
+[Lilisdev/TF.Net](https://github.com/Lilisdev/TF.Net) copy (`aa26df8`) and to the matchmaking server's
+(`fa489c9`), whose serde types still hold the integer. The change is written up as a **proposal** (not spec)
+in [`tfnet/proposals/v1-mode-string.md`](../tfnet/proposals/v1-mode-string.md): v0 stays integer, a string id
+is a v1 feature (`game_mode_ids`, `Hello`/`HelloAck`), and a v0 peer refuses the session rather than
+reinterpreting the id.
+
+The merge is also not mechanical on TF.EX's side, which the same proposal's §3 lists as the third move:
+
+- 4 conflicting files: `src/network/TF.EX.Core/meta.json` (FortRise `=5.5.0`, TF.State/TF.Replay 0.34.1),
+  `src/network/TF.EX.Domain/CustomComponent/LobbyVersusModeButton.cs`, `.../CustomComponent/Notification.cs`,
+  `src/network/TF.EX.Domain/Services/MatchmakingService.cs`;
+- taking upstream's side there drops this fork's extension interfaces
+  (`IMatchmakingService.SetHostEditing/SetSeatClosed/KickSeat/NotifyCoopEnded`,
+  `ITfReplayApi.SetGameMode/GetLoadedReplayGameMode/GetLoadedModData/SetRecordingModProvider`) — 8 build
+  errors in a trial merge, so the merge needs a real union;
+- this fork's co-op modes (Quest/Dark World, `src/network/TF.EX.Domain/Utils/CoopLobby.cs`) are not in the
+  new registry, and 20 `GameData.Mode` uses in 11 files cast it to `TowerFall.Modes`
+  (`CoopLobby.cs`, `MatchmakingService.cs`, `Lobby.cs`, the four `LobbyVersus*Button.cs`,
+  `LobbyPanel.cs`, `LobbyBuilderContext.cs`, `NetplayRoundLogic.cs`, `ServerSwitch.cs`);
+- `src/network/TF.EX.Net/TfExV0.cs:110-128` (the `GameData` mapping, both ways) only changes type once the
+  spec does, and the merge must keep the adapter compiling against whichever `main` is merged.
+
+Order of the three moves (TF.Net republished, matchmaking server's `protocol/` + `src/protocol_examples.rs`,
+then this adapter and its two test projects) is in the proposal. Until then the branch's base stays
+`upstream/v0.31.0` and TF.Net's v0 stays the integer.
