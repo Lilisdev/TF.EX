@@ -27,7 +27,7 @@ public static class ExampleTests
 
     private static string Through<T>(string tag, string body) => TfNetJson.WriteFrame(tag, TfNetJson.Read<T>(body));
 
-    public static void Run(Check check, string protocolDir)
+    public static void Run(Check check, string protocolDir, string? only = null)
     {
         var examples = Path.Combine(protocolDir, "examples");
         var manifest = JsonNode.Parse(File.ReadAllText(Path.Combine(examples, "manifest.json")))!;
@@ -35,6 +35,11 @@ public static class ExampleTests
         foreach (var entry in manifest["examples"]!.AsArray())
         {
             var file = entry!["file"]!.GetValue<string>();
+            // The manifest states each example's protocol (tfnet/docs/protocols.md); --protocol narrows
+            // what is checked here, the coverage check below still covers everything when it is off.
+            var protocol = entry["protocol"]?.GetValue<string>();
+            check.That(protocol is "matchmaking" or "lobby" or "game", $"{file}: no protocol in the manifest");
+            if (only != null && protocol != only) continue;
             var direction = entry["direction"]!.GetValue<string>();
             check.That(entry["version"]?.GetValue<string>() == "v0", $"{file}: protocol/examples holds v0 only");
             if (direction is not ("client" or "server")) continue;
@@ -51,9 +56,12 @@ public static class ExampleTests
             });
         }
 
-        foreach (var tag in RoundTrips.Keys.Where(t => !covered.Contains(t)))
-        {
-            check.That(false, $"TF.Net message without an example: {tag}");
-        }
+        // Coverage is a property of the whole manifest: a filtered run cannot tell which messages have no
+        // example, so it says so instead of passing silently.
+        if (only == null)
+            foreach (var tag in RoundTrips.Keys.Where(t => !covered.Contains(t)))
+                check.That(false, $"TF.Net message without an example: {tag}");
+        else
+            Console.WriteLine($"({only} only: {covered.Count} message(s) through TF.Net, coverage check skipped)");
     }
 }

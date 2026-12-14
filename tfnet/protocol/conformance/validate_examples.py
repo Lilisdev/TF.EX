@@ -21,51 +21,15 @@ SCHEMA_BY_DIRECTION = {
 
 
 
-# Which protocol each example belongs to (tfnet/docs/protocols.md). A message may serve two protocols;
-# the first match wins, and the list below is ordered Lobby -> Matchmaking -> Game for that reason:
-# a lobby message that mentions a rating is still a lobby message, while the /ws handshake and the
-# Quick Play / Ranked flow are matchmaking even though they ride the same socket.
-PROTOCOL_BY_MESSAGE = {
-    # Lobby
-    "CreateLobby": "lobby", "CreateLobbyResponse": "lobby", "JoinLobby": "lobby",
-    "JoinLobbyResponse": "lobby", "LeaveLobby": "lobby", "LeaveLobbyResponse": "lobby",
-    "LobbyUpdate": "lobby", "GetLobbies": "lobby", "GetLobbiesResponse": "lobby",
-    "JoinPrivate": "lobby", "PrivateJoinResult": "lobby", "UpdatePlayer": "lobby",
-    "UpdateLobbySettings": "lobby", "StartLobby": "lobby", "StartLobbyChoice": "lobby",
-    "SetHostEditing": "lobby", "SetJoinCode": "lobby", "SetSeatClosed": "lobby",
-    "SetVisibility": "lobby", "KickSeat": "lobby", "KickedFromLobby": "lobby",
-    "AddBot": "lobby", "RemoveBot": "lobby", "ArcherSelectChoice": "lobby",
-    "ArcherSelectLobby": "lobby", "SkinChunk": "lobby", "SpectatorJoined": "lobby",
-    "RematchLobby": "lobby", "RematchLobbyChoice": "lobby", "SeriesLobby": "lobby",
-    "SeriesContinueChoice": "lobby", "SeriesPickMap": "lobby",
-    # Matchmaking
-    "Identify": "matchmaking", "KeepAlive": "matchmaking", "UpdateRequired": "matchmaking",
-    "Notice": "matchmaking", "EnterQuickPlay": "matchmaking", "ExitQuickPlay": "matchmaking",
-    "QuickPlayStatus": "matchmaking", "QuickPlayMatchFound": "matchmaking",
-    "EnterRanked": "matchmaking", "ExitRanked": "matchmaking", "RankedStatus": "matchmaking",
-    "RankedMatchFound": "matchmaking", "RankedConfirm": "matchmaking", "RankedReady": "matchmaking",
-    "RankedAccept": "matchmaking", "RankedPingReport": "matchmaking",
-    "RankedNoContestOffer": "matchmaking", "RankedNoContestOffered": "matchmaking",
-    "RankedNoContestAccept": "matchmaking", "GetLeaderboard": "matchmaking",
-    "Leaderboard": "matchmaking", "GetPlayerProfile": "matchmaking",
-    "PlayerProfile": "matchmaking",
-    # signaling and relay ride their own direction, and belong to matchmaking and the game
-    "Signal": "matchmaking", "IdAssigned": "matchmaking", "NewPeer": "matchmaking",
-    "PeerLeft": "matchmaking", "PeerMeasured": "matchmaking",
-    # Game
-    "MatchEnded": "game", "PeerConnected": "game", "PeerDisconnected": "game",
-    "SpectatorsFull": "game", "UdpConfirmed": "game", "Welcome": "game",
-    "UdpDatagram": "game", "GiveCrown": "game",
-}
-PROTOCOL_BY_DIRECTION = {"signaling-request": "matchmaking", "signaling-event": "matchmaking",
-                         "relay-event": "game", "relay-udp": "game"}
-
-
 def protocol_of(entry):
-    """The protocol an example belongs to (tfnet/docs/protocols.md)."""
-    if entry.get("message") in PROTOCOL_BY_MESSAGE:
-        return PROTOCOL_BY_MESSAGE[entry["message"]]
-    return PROTOCOL_BY_DIRECTION.get(entry.get("direction"), "game")
+    """The protocol an example belongs to, as the manifest states it (tfnet/docs/protocols.md).
+
+    The manifest is the single source of truth so that the Python runner and the C# tests cannot
+    disagree about which protocol a message serves."""
+    protocol = entry.get("protocol")
+    if protocol not in ("matchmaking", "lobby", "game"):
+        raise SystemExit(f"{entry.get('file')}: no protocol in the manifest (matchmaking|lobby|game)")
+    return protocol
 
 
 def main(root, only=None):

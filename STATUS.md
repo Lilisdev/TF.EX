@@ -114,7 +114,9 @@ Decisions (safest defaults, no question asked):
 - [done] `--protocol matchmaking|lobby|game` in `tfnet/protocol/conformance/validate_examples.py`: 36 / 40 /
   12 examples, 0 failures each, 88 together; the manifest/disk consistency check still covers every
   example, and an example with no protocol makes the runner refuse.
-- [todo] the same filter in `TF.Net.Tests` (the C# side still validates the whole manifest).
+- [done] the same filter in `TF.Net.Tests` (`--protocol`), and the protocol moved **into the manifest** so
+  Python and C# read one source: 212 checks 0 failures unfiltered, 144 / 159 / 121 filtered, each run
+  saying that the coverage check is skipped when filtered.
 - [done] naming rule relaxed where the user's rule requires it: the docs may name the reference
   implementation (it is the authority on the fixed values), code/projects/vectors still may not. Tests
   124/0 with the root at `tfnet` (in this fork TF.Net lives under `tfnet/`, so the old `… dll protocol .`

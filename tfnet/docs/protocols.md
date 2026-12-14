@@ -75,8 +75,15 @@ python3 -I protocol/conformance/validate_examples.py protocol --protocol game   
 ```
 
 The filter narrows what is validated, never what must exist: the manifest/disk consistency check still
-covers every example, so a filter cannot hide a missing or an unlisted file. Every example must have a
-protocol, and the runner refuses to run if one has none.
+covers every example, so a filter cannot hide a missing or an unlisted file. Every example states its
+protocol **in the manifest** (`"protocol": "matchmaking" | "lobby" | "game"`), so the Python runner and
+the C# tests cannot disagree, and both refuse to run when one has none.
+
+The same filter exists on the C# side, where a filtered run also says that it cannot judge coverage:
+
+```sh
+dotnet tests/TF.Net.Tests/bin/Release/net10.0/TF.Net.Tests.dll tfnet/protocol tfnet --protocol lobby
+```
 
 ## Mapping, for the split
 
