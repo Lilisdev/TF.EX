@@ -1,0 +1,68 @@
+# TF.Netplay.Protocols — what a peer and a server may expect from each other
+
+This is the index of the protocol documentation. It says **what the interactions are**, not how any
+program implements them: a second implementation is written against these documents, and every rule
+below is meant to be checkable.
+
+`protocol.md` holds the specification as it stands today (v0). The three protocols below are the way it
+is organised and read; nothing in `protocol.md` is superseded by this page, and the eventual split into
+one file per protocol must preserve every rule (the mapping is at the end of this page).
+
+## The three protocols, in dependency order
+
+**1. Matchmaking** — finding players. The `/ws` connection: version, identity, keep-alive; Quick Play;
+Ranked and ratings; the extensions a server may implement. Then WebRTC signaling (`/room`) and ping
+measurement. `protocol.md` §2, §4, §5.
+
+**2. Lobby** — the room before a match. Creating, joining and leaving a lobby; seats and players; lobby
+mods and custom mods; netplay settings; the session agreement that fixes what the match will be; the
+end-of-match votes. `protocol.md` §3, the agreement part of §8, the votes in §7.
+
+**3. Game** — the match itself. The server relay (UDP and the WebSocket control channel); the peer-to-peer
+lockstep channel and per-frame inputs; client behaviour during a match; state checksums and desync
+detection; the match lifecycle and its reports. `protocol.md` §6, §8, §9, §7.
+
+Each document must state, for every interaction: who speaks to whom and in which order; the fields,
+types, units and optionality of each message; what each side **MUST** do on receipt and what it must do
+when the message never arrives (drop, rejoin, refuse, fall back); the error and refusal paths; version
+negotiation; and the invariants that keep both sides in step (same frame, same decision, ordering
+guarantees of the relay). Anything another party can observe belongs here even if it looks accidental.
+
+## What is deliberately not here
+
+- **`TF.Netplay.UI`** — the menus, the pause screen, the scoreboard, the lobby browser's layout. It is
+  **uncoupled** from the protocols: the UI reads state the protocols produce and asks for actions the
+  protocols define, but no protocol rule depends on how it looks or where a button sits. A second
+  implementation may draw it differently and still interoperate.
+- **Local settings** that neither peer can observe (art, audio, key bindings, local preferences).
+- **The state a game chooses to put in a snapshot** beyond what the protocol requires to compare two
+  peers (see `state-size.md`); that belongs to `TF.States`, not to the wire.
+
+## Values TF.EX fixes
+
+Some numbers are not implementation choices: TF.EX decides them, and a peer that does not reproduce
+them does not interoperate. They must be stated as fixed, quoted with the code that fixes them at the
+pinned commit (`docs/tfex-conformance.md` gives the file:line convention):
+
+- the **240 Hz** simulation tick and the per-frame input the lockstep channel carries;
+- the **rollback** policy and window (how many frames may be re-simulated, and what a peer must do when
+  it exceeds them);
+- the **input delay** window and how a frame's inputs are matched across peers.
+
+A mod may expose a setting **inside** those limits, never outside them, and the document must say where
+the limit comes from.
+
+## Mapping, for the split
+
+| `protocol.md` | Protocol | Notes |
+|---|---|---|
+| §0 Principles, §1 Layers | all three | shared vocabulary; stays as the preamble |
+| §2 Connection, identity, keep-alive, version | Matchmaking | |
+| §3 Lobbies | Lobby | |
+| §4 Quick Play, Ranked, ratings | Matchmaking | |
+| §5 Signaling and ping | Matchmaking | the room is opened from matchmaking, kept by the lobby |
+| §6 Server relay | Game | |
+| §7 Match lifecycle, votes, reports | Game + Lobby | votes are the lobby's, the rest is the match's |
+| §8 Peer ↔ peer | Game + Lobby | the agreement is the lobby's, the per-frame channel is the match's |
+| §9 Client behaviour | Game | with the settings a lobby fixes |
+| §14 Conformance, §15 Running the checks | all three | one conformance runner per protocol |

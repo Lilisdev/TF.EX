@@ -13,6 +13,10 @@ server (it also serves signaling, the relay and `/report`). "Extended server" = 
 the extensions marked **Extension** below; "base-only server" = a server that implements the ranked
 messages of §4 and none of the extensions. MUST / SHOULD / MAY have their usual meaning.
 
+The way this specification is organised, the three protocols it describes (Matchmaking, Lobby, Game),
+what is deliberately left out of them (`TF.Netplay.UI`), and the values TF.EX fixes (240 Hz tick,
+rollback window, input delay) are stated in `protocols.md`; this page keeps the rules themselves.
+
 Contents:
 0. Principles: one shared definition, rules
 1. Layers
