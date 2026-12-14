@@ -85,6 +85,24 @@ The same filter exists on the C# side, where a filtered run also says that it ca
 dotnet tests/TF.Net.Tests/bin/Release/net10.0/TF.Net.Tests.dll tfnet/protocol tfnet --protocol lobby
 ```
 
+## The state a peer compares (`TF.State/0`)
+
+`Game` needs two peers to agree that they have the same world, and that needs a list of the fields the
+world is made of — not a copy of the world's code. TF.State's snapshot model is that list, and it is
+published as `tfnet/protocol/state/tf-state-0.json`: every class with its `[Key(n)]`, the type and the
+name of each entry (**103 classes, 868 keys** at the pinned commit).
+
+It is **generated**, not written by hand (`tfnet/tools/state_fields.py`), and checked against the model:
+
+```sh
+python3 -I tfnet/tools/state_fields.py --check src/state/TF.State.Domain tfnet/protocol/state/tf-state-0.json
+```
+
+So the field list cannot drift from the model it describes. What it does *not* fix: the digest itself.
+`LightDigest` (which fields, in which order, into which hash) is decided by the implementation, and a
+vector over a real `GameState` — captured from a running match, not hand-written — is still missing;
+until it exists, the digest is documented but not checkable by a second implementation.
+
 ## Mapping, for the split
 
 | `protocol.md` | Protocol | Notes |

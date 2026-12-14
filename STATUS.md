@@ -121,7 +121,11 @@ Decisions (safest defaults, no question asked):
   implementation (it is the authority on the fixed values), code/projects/vectors still may not. Tests
   124/0 with the root at `tfnet` (in this fork TF.Net lives under `tfnet/`, so the old `… dll protocol .`
   scanned the whole repository and flagged the adapter's own directory).
-- [todo] `TF.States`: the state schema file (`TF.State/0` field list) and a LightDigest vector over a real
-  `GameState` — blocked on reading TF.State, not on the documentation.
+- [done] the `TF.State/0` field list: `tfnet/protocol/state/tf-state-0.json`, generated from
+  `src/state/TF.State.Domain` by `tfnet/tools/state_fields.py` (103 classes, 868 keys), with a `--check`
+  mode so the committed file cannot drift from the model. Three model shapes the parser had to handle:
+  keyed public **fields** (PlayerCorpse), commented-out `[Key(7)]` lines, and classes sharing a file.
+- [todo] the LightDigest **vector**: it must come from a real `GameState` captured in a match, not from a
+  hand-written file — that is the one part of the state still documented but not checkable.
 - [todo] `TF.Netplay.UI` as its own project, uncoupled: reads protocol state, asks for protocol actions,
   owns no rule.
