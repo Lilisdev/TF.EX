@@ -52,6 +52,24 @@ pinned commit (`docs/tfex-conformance.md` gives the file:line convention):
 A mod may expose a setting **inside** those limits, never outside them, and the document must say where
 the limit comes from.
 
+## Where the conformance vectors live
+
+`tfnet/protocol/examples/v0/` is grouped by **direction**, not by protocol: `server/` (client → server
+messages), `client/` (server → client), `signaling/` and `relay/`. That grouping is what the runner and
+the tests walk (one `manifest.json`), and it stays: moving the files would churn every check for no
+rule gained. The mapping to the three protocols is:
+
+| Directory | Protocol |
+|---|---|
+| `server/`, `client/` — the `/ws` messages about lobbies (create, join, leave, players, mods, settings, start) | Lobby |
+| `server/`, `client/` — the `/ws` messages about Quick Play, Ranked, ratings, version and identity | Matchmaking |
+| `signaling/` | Matchmaking |
+| `relay/` | Game |
+
+What is still missing, and is the next step rather than a move: a per-protocol **filter** in the
+conformance runner (`--protocol matchmaking|lobby|game`) so each protocol's checks can be run and
+reported on their own, over the same vectors.
+
 ## Mapping, for the split
 
 | `protocol.md` | Protocol | Notes |

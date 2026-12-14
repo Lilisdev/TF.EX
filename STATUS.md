@@ -98,3 +98,22 @@ Decisions (safest defaults, no question asked):
 - S3: line refs are the fork's (9cd7261); upstream v0.31.0 has the same logic at nearby lines; fork-only items marked.
 - S4: libs/ (stripped refs, tracked by upstream) cannot run the tests (TypeLoadException): the test runs use ~/twm-refs/run/FortRise, as M1 did.
 - S5: docs/state-size.md kept (measurements of TF.State as it is), its LightDigest part marked as a proposal.
+
+## M5 — TF.Netplay.Protocols (parent, 14/12, after the worker's 429)
+
+- [done] `tfnet/docs/protocols.md`: the index — three protocols in dependency order (Matchmaking, Lobby,
+  Game), what each must state, `TF.Netplay.UI` uncoupled from the protocols, the values TF.EX fixes
+  (240 Hz tick, rollback policy and window, input-delay window) quoted with their file:line rule, and the
+  old-section → new-protocol mapping.
+- [done] the specification actually split, keeping its numbering: `matchmaking.md` (§2, §4, §5),
+  `lobby.md` (§3), `game.md` (§6–§9); `protocol.md` keeps §0, §1, §14, §15 and points at them.
+  Checked mechanically: every line of the original document is present in one of the four files (0
+  missing).
+- [done] where the vectors live, and why they are not moved: `examples/v0/` stays grouped by direction
+  (`server/`, `client/`, `signaling/`, `relay/`), with the directory → protocol table in `protocols.md`.
+- [todo] a `--protocol matchmaking|lobby|game` filter in `tfnet/protocol/conformance/validate_examples.py`
+  and in `TF.Net.Tests`, so each protocol's conformance can be run on its own.
+- [todo] `TF.States`: the state schema file (`TF.State/0` field list) and a LightDigest vector over a real
+  `GameState` — blocked on reading TF.State, not on the documentation.
+- [todo] `TF.Netplay.UI` as its own project, uncoupled: reads protocol state, asks for protocol actions,
+  owns no rule.
