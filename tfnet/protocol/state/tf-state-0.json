@@ -1,0 +1,5424 @@
+{
+ "format": "tf-state/0",
+ "source": "src/state/TF.State.Domain (MessagePack model of the snapshot)",
+ "note": "Generated from the model's [Key(n)] annotations; TF.Net describes these fields, it does not decide them. A digest over them is what two peers compare (docs/protocols.md, Game).",
+ "classes": 103,
+ "keys": 868,
+ "annotations": 868,
+ "field_lists": {
+  "Alarm": [
+   {
+    "key": 0,
+    "name": "Duration",
+    "type": "int",
+    "file": "Models/Component/Alarm.cs"
+   },
+   {
+    "key": 1,
+    "name": "FramesLeft",
+    "type": "float",
+    "file": "Models/Component/Alarm.cs"
+   },
+   {
+    "key": 2,
+    "name": "Active",
+    "type": "bool",
+    "file": "Models/Component/Alarm.cs"
+   }
+  ],
+  "Arrow": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 1,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 2,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 3,
+    "name": "Direction",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 4,
+    "name": "ShootingCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 5,
+    "name": "CannotPickupCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 6,
+    "name": "CannotCatchCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 7,
+    "name": "Flash",
+    "type": "Flash",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 8,
+    "name": "State",
+    "type": "ArrowStates",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 9,
+    "name": "ArrowType",
+    "type": "ArrowTypes",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 10,
+    "name": "StuckDirection",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 11,
+    "name": "PlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 12,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 13,
+    "name": "IsActive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 14,
+    "name": "IsFrozen",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 15,
+    "name": "IsVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 16,
+    "name": "HasUnhittableEntity",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 17,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 18,
+    "name": "MarkedForRemoval",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 19,
+    "name": "FireControl",
+    "type": "FireControl",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 20,
+    "name": "BuriedIn",
+    "type": "ArrowCushion",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 21,
+    "name": "StuckToActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 22,
+    "name": "TravelFrames",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 27,
+    "name": "IsSquished",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 28,
+    "name": "FrozenPlayerIndexPlusOne",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 29,
+    "name": "AllegiancePlusOne",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 30,
+    "name": "Depth",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   },
+   {
+    "key": 31,
+    "name": "FromHyper",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/Arrow.cs"
+   }
+  ],
+  "ArrowCushion": [
+   {
+    "key": 0,
+    "name": "Offset",
+    "type": "Vector2f",
+    "file": "Models/Component/ArrowCushion.cs"
+   },
+   {
+    "key": 1,
+    "name": "Rotation",
+    "type": "float",
+    "file": "Models/Component/ArrowCushion.cs"
+   },
+   {
+    "key": 2,
+    "name": "LockOffset",
+    "type": "bool",
+    "file": "Models/Component/ArrowCushion.cs"
+   },
+   {
+    "key": 3,
+    "name": "LockDirection",
+    "type": "bool",
+    "file": "Models/Component/ArrowCushion.cs"
+   },
+   {
+    "key": 4,
+    "name": "ArrowCushionDatas",
+    "type": "List<ArrowCushionData>",
+    "file": "Models/Component/ArrowCushion.cs"
+   },
+   {
+    "key": 5,
+    "name": "EntityActualDepth",
+    "type": "double",
+    "file": "Models/Component/ArrowCushion.cs"
+   }
+  ],
+  "ArrowCushionData": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 1,
+    "name": "Offset",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 2,
+    "name": "Rotation",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   }
+  ],
+  "BGElement": [
+   {
+    "key": 0,
+    "name": "Index",
+    "type": "int",
+    "file": "Models/Layer/BGElement.cs"
+   },
+   {
+    "key": 1,
+    "name": "ScrollLayer_Position",
+    "type": "Vector2f",
+    "file": "Models/Layer/BGElement.cs"
+   },
+   {
+    "key": 2,
+    "name": "WavyLayer_Counter",
+    "type": "float",
+    "file": "Models/Layer/BGElement.cs"
+   },
+   {
+    "key": 3,
+    "name": "FadeLayer_Sprite",
+    "type": "Sprite<int>",
+    "file": "Models/Layer/BGElement.cs"
+   },
+   {
+    "key": 4,
+    "name": "FadeLayer_SineCounter",
+    "type": "float",
+    "file": "Models/Layer/BGElement.cs"
+   }
+  ],
+  "BGMushroom": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Background/BGMushroom.cs"
+   },
+   {
+    "key": 1,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Background/BGMushroom.cs"
+   },
+   {
+    "key": 2,
+    "name": "Sprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Background/BGMushroom.cs"
+   }
+  ],
+  "BGTorch": [
+   {
+    "key": 0,
+    "name": "LightVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Background/BGTorch.cs"
+   },
+   {
+    "key": 1,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Background/BGTorch.cs"
+   }
+  ],
+  "Bat": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 2,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 3,
+    "name": "PreviousPosition",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 4,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 5,
+    "name": "Facing",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 6,
+    "name": "State",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 7,
+    "name": "SwitchToState",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 8,
+    "name": "StateCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 9,
+    "name": "StatePhase",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 10,
+    "name": "SwoopIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 11,
+    "name": "Health",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 12,
+    "name": "KillerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 13,
+    "name": "Dead",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 14,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 15,
+    "name": "Seek",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 16,
+    "name": "BatType",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 17,
+    "name": "Sprite",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 18,
+    "name": "BobSine",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 19,
+    "name": "BobSineActive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 20,
+    "name": "TargetIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 21,
+    "name": "SwoopTargetSpeed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 22,
+    "name": "SwoopCooldown",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 23,
+    "name": "IgnoreJumpThrus",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   },
+   {
+    "key": 24,
+    "name": "ArrowCushion",
+    "type": "ArrowCushion",
+    "file": "Models/Entity/LevelEntity/Bat.cs"
+   }
+  ],
+  "BoltArrow": [
+   {
+    "key": 23,
+    "name": "CanTurnCounter",
+    "type": "Counter",
+    "file": "Models/Entity/LevelEntity/Arrows/BoltArrow.cs"
+   },
+   {
+    "key": 24,
+    "name": "Turns",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Arrows/BoltArrow.cs"
+   }
+  ],
+  "BombArrow": [
+   {
+    "key": 23,
+    "name": "CanExplode",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/BombArrow.cs"
+   },
+   {
+    "key": 24,
+    "name": "ExplodeAlarm",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/Arrows/BombArrow.cs"
+   },
+   {
+    "key": 25,
+    "name": "NormalSprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Arrows/BombArrow.cs"
+   },
+   {
+    "key": 26,
+    "name": "BuriedSprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Arrows/BombArrow.cs"
+   }
+  ],
+  "BrambleArrow": [
+   {
+    "key": 23,
+    "name": "CanDie",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/BrambleArrow.cs"
+   },
+   {
+    "key": 24,
+    "name": "IsUsed",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/BrambleArrow.cs"
+   },
+   {
+    "key": 25,
+    "name": "BrambleSpread",
+    "type": "BrambleSpreadState",
+    "file": "Models/Entity/LevelEntity/Arrows/BrambleArrow.cs"
+   }
+  ],
+  "BrambleSpreadState": [
+   {
+    "key": 0,
+    "name": "Id",
+    "type": "int",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 1,
+    "name": "At",
+    "type": "Vector2f",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 2,
+    "name": "OwnerIndex",
+    "type": "int",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 3,
+    "name": "Spread",
+    "type": "int",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 4,
+    "name": "ShortTime",
+    "type": "bool",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 5,
+    "name": "ToCheck",
+    "type": "List<Vector2f>",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 6,
+    "name": "Spreads",
+    "type": "List<int>",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 7,
+    "name": "Made",
+    "type": "List<Vector2f>",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 8,
+    "name": "Waited",
+    "type": "int",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 9,
+    "name": "SoundPlayed",
+    "type": "bool",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 10,
+    "name": "TimeWaited",
+    "type": "float",
+    "file": "Models/BrambleSpreadState.cs"
+   },
+   {
+    "key": 11,
+    "name": "IsComplete",
+    "type": "bool",
+    "file": "Models/BrambleSpreadState.cs"
+   }
+  ],
+  "Brambles": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 1,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 2,
+    "name": "Fire",
+    "type": "FireControl",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 3,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 4,
+    "name": "RidingActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 5,
+    "name": "HasSoundPlayed",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 6,
+    "name": "DelayAlarm",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 7,
+    "name": "DeathAlarm",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 8,
+    "name": "HasTweenedOut",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 9,
+    "name": "OwnerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 10,
+    "name": "Id",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 11,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 12,
+    "name": "IsVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 13,
+    "name": "ActiveTween",
+    "type": "Tween",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   },
+   {
+    "key": 14,
+    "name": "IsMarkedForRemoval",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Brambles.cs"
+   }
+  ],
+  "Chain": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Chain.cs"
+   },
+   {
+    "key": 1,
+    "name": "CannotHitCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chain.cs"
+   },
+   {
+    "key": 2,
+    "name": "Speeds",
+    "type": "float[]",
+    "file": "Models/Entity/LevelEntity/Chain.cs"
+   },
+   {
+    "key": 3,
+    "name": "Rotations",
+    "type": "float[]",
+    "file": "Models/Entity/LevelEntity/Chain.cs"
+   },
+   {
+    "key": 4,
+    "name": "Bottoms",
+    "type": "Vector2f[]",
+    "file": "Models/Entity/LevelEntity/Chain.cs"
+   },
+   {
+    "key": 5,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Chain.cs"
+   }
+  ],
+  "ChaliceGhost": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 2,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 3,
+    "name": "Lerp",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 4,
+    "name": "OwnerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 5,
+    "name": "Team",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 6,
+    "name": "TargetIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 7,
+    "name": "CanFindTarget",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 8,
+    "name": "Dead",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 9,
+    "name": "Spawned",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 10,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 11,
+    "name": "Sprite",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 12,
+    "name": "Wiggler",
+    "type": "Wiggler",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 13,
+    "name": "Phase",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 14,
+    "name": "PhaseCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   },
+   {
+    "key": 15,
+    "name": "AttackCooldown",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/ChaliceGhost.cs"
+   }
+  ],
+  "Chest": [
+   {
+    "key": 0,
+    "name": "CurrentAnimId",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 2,
+    "name": "AppearCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 3,
+    "name": "Pickups",
+    "type": "PickupState",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 4,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 5,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 6,
+    "name": "VSpeed",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 7,
+    "name": "State",
+    "type": "ChestState",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 8,
+    "name": "AppearTimer",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 9,
+    "name": "IsLightVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 10,
+    "name": "OpeningTimer",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 11,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 12,
+    "name": "PickupList",
+    "type": "IEnumerable<PickupState>",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 13,
+    "name": "Type",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   },
+   {
+    "key": 14,
+    "name": "BottomlessCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chest/Chest.cs"
+   }
+  ],
+  "Counter": [
+   {
+    "key": 0,
+    "name": "CounterValue",
+    "type": "float",
+    "file": "Models/Component/Counter.cs"
+   }
+  ],
+  "CounterOrb": [
+   {
+    "key": 0,
+    "name": "Start",
+    "type": "float",
+    "file": "Models/OrbLogic/CounterOrb.cs"
+   },
+   {
+    "key": 1,
+    "name": "End",
+    "type": "float",
+    "file": "Models/OrbLogic/CounterOrb.cs"
+   }
+  ],
+  "CrackedPlatform": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedPlatform.cs"
+   },
+   {
+    "key": 1,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedPlatform.cs"
+   },
+   {
+    "key": 2,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedPlatform.cs"
+   },
+   {
+    "key": 3,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedPlatform.cs"
+   },
+   {
+    "key": 4,
+    "name": "State",
+    "type": "CrackedPlatformStates",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedPlatform.cs"
+   },
+   {
+    "key": 5,
+    "name": "Shake",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedPlatform.cs"
+   },
+   {
+    "key": 6,
+    "name": "Respawn",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedPlatform.cs"
+   },
+   {
+    "key": 7,
+    "name": "Flash",
+    "type": "Flash",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedPlatform.cs"
+   },
+   {
+    "key": 8,
+    "name": "IsVisible",
+    "type": "bool?",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedPlatform.cs"
+   }
+  ],
+  "CrackedWall": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedWall.cs"
+   },
+   {
+    "key": 1,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedWall.cs"
+   },
+   {
+    "key": 2,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedWall.cs"
+   },
+   {
+    "key": 3,
+    "name": "ExplodeCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedWall.cs"
+   },
+   {
+    "key": 4,
+    "name": "ExplodeNormal",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedWall.cs"
+   },
+   {
+    "key": 5,
+    "name": "IsActive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedWall.cs"
+   },
+   {
+    "key": 6,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/CrackedWall.cs"
+   }
+  ],
+  "CrownChange": [
+   {
+    "key": 0,
+    "name": "PlayerWithCrown",
+    "type": "bool[]",
+    "file": "Models/EventLog/CrownChange.cs"
+   },
+   {
+    "key": 1,
+    "name": "Order",
+    "type": "int",
+    "file": "Models/EventLog/CrownChange.cs"
+   }
+  ],
+  "CrumbleBlock": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleBlock.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleBlock.cs"
+   },
+   {
+    "key": 2,
+    "name": "Width",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleBlock.cs"
+   },
+   {
+    "key": 3,
+    "name": "Height",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleBlock.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsActive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleBlock.cs"
+   },
+   {
+    "key": 5,
+    "name": "ExplodeCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleBlock.cs"
+   }
+  ],
+  "CrumbleWall": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleWall.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleWall.cs"
+   },
+   {
+    "key": 2,
+    "name": "Destroyed",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleWall.cs"
+   },
+   {
+    "key": 3,
+    "name": "Shaking",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleWall.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleWall.cs"
+   },
+   {
+    "key": 5,
+    "name": "BreakAlarm",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/Platform/CrumbleWall.cs"
+   }
+  ],
+  "Dark": [
+   {
+    "key": 0,
+    "name": "Counter",
+    "type": "CounterOrb",
+    "file": "Models/OrbLogic/Dark.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsDarkened",
+    "type": "bool",
+    "file": "Models/OrbLogic/Dark.cs"
+   },
+   {
+    "key": 2,
+    "name": "OldDarkAlpha",
+    "type": "float",
+    "file": "Models/OrbLogic/Dark.cs"
+   },
+   {
+    "key": 3,
+    "name": "LightingTartgetAlpha",
+    "type": "float",
+    "file": "Models/OrbLogic/Dark.cs"
+   }
+  ],
+  "DarkPortalsSequence": [
+   {
+    "key": 0,
+    "name": "Phase",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/DarkPortalsSequence.cs"
+   },
+   {
+    "key": 1,
+    "name": "Counter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/DarkPortalsSequence.cs"
+   }
+  ],
+  "DodgeSlide": [
+   {
+    "key": 0,
+    "name": "IsDodgeSliding",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/DodgeSlide.cs"
+   },
+   {
+    "key": 1,
+    "name": "WasDodgeSliding",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/DodgeSlide.cs"
+   }
+  ],
+  "DrillArrow": [
+   {
+    "key": 23,
+    "name": "HasDrilled",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/DrillArrow.cs"
+   },
+   {
+    "key": 24,
+    "name": "NaivePush",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/DrillArrow.cs"
+   }
+  ],
+  "Dummy": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Dummy.cs"
+   },
+   {
+    "key": 1,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Dummy.cs"
+   },
+   {
+    "key": 2,
+    "name": "Facing",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Dummy.cs"
+   },
+   {
+    "key": 3,
+    "name": "Dead",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Dummy.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Dummy.cs"
+   },
+   {
+    "key": 5,
+    "name": "IsVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Dummy.cs"
+   }
+  ],
+  "DummyHead": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/DummyHead.cs"
+   },
+   {
+    "key": 1,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/DummyHead.cs"
+   },
+   {
+    "key": 2,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/DummyHead.cs"
+   },
+   {
+    "key": 3,
+    "name": "RotateSign",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/DummyHead.cs"
+   },
+   {
+    "key": 4,
+    "name": "ImageRotation",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/DummyHead.cs"
+   },
+   {
+    "key": 5,
+    "name": "ImageScaleX",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/DummyHead.cs"
+   },
+   {
+    "key": 6,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/DummyHead.cs"
+   }
+  ],
+  "EnemiesState": [
+   {
+    "key": 0,
+    "name": "QuestSpawnPortals",
+    "type": "ICollection<QuestSpawnPortal>",
+    "file": "Models/Entity/EnemiesState.cs"
+   },
+   {
+    "key": 1,
+    "name": "Slimes",
+    "type": "ICollection<Slime>",
+    "file": "Models/Entity/EnemiesState.cs"
+   },
+   {
+    "key": 2,
+    "name": "Bats",
+    "type": "ICollection<Bat>",
+    "file": "Models/Entity/EnemiesState.cs"
+   },
+   {
+    "key": 3,
+    "name": "EnemyAttacks",
+    "type": "ICollection<EnemyAttack>",
+    "file": "Models/Entity/EnemiesState.cs"
+   },
+   {
+    "key": 4,
+    "name": "DarkPortalsSequence",
+    "type": "DarkPortalsSequence",
+    "file": "Models/Entity/EnemiesState.cs"
+   },
+   {
+    "key": 5,
+    "name": "ChaliceGhosts",
+    "type": "ICollection<ChaliceGhost>",
+    "file": "Models/Entity/EnemiesState.cs"
+   },
+   {
+    "key": 6,
+    "name": "TechnoMages",
+    "type": "ICollection<TechnoMage>",
+    "file": "Models/Entity/EnemiesState.cs"
+   },
+   {
+    "key": 7,
+    "name": "TechnoMissiles",
+    "type": "ICollection<TechnoMissile>",
+    "file": "Models/Entity/EnemiesState.cs"
+   }
+  ],
+  "EnemyAttack": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/EnemyAttack.cs"
+   },
+   {
+    "key": 1,
+    "name": "EnemyActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/EnemyAttack.cs"
+   },
+   {
+    "key": 2,
+    "name": "Offset",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/EnemyAttack.cs"
+   },
+   {
+    "key": 3,
+    "name": "Width",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/EnemyAttack.cs"
+   },
+   {
+    "key": 4,
+    "name": "Height",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/EnemyAttack.cs"
+   },
+   {
+    "key": 5,
+    "name": "Timer",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/EnemyAttack.cs"
+   }
+  ],
+  "Entities": [
+   {
+    "key": 0,
+    "name": "Players",
+    "type": "ICollection<Player>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 1,
+    "name": "PlayerCorpses",
+    "type": "ICollection<PlayerCorpse>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 2,
+    "name": "Arrows",
+    "type": "ICollection<Arrow>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 4,
+    "name": "Pickups",
+    "type": "ICollection<Pickup>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 5,
+    "name": "Lanterns",
+    "type": "ICollection<Lantern>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 6,
+    "name": "Chains",
+    "type": "ICollection<Chain>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 7,
+    "name": "JumpPads",
+    "type": "ICollection<JumpPad>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 9,
+    "name": "CrackedPlatforms",
+    "type": "ICollection<CrackedPlatform>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 10,
+    "name": "Explosions",
+    "type": "ICollection<Explosion>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 11,
+    "name": "BGTorches",
+    "type": "ICollection<BGTorch>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 12,
+    "name": "Spikeball",
+    "type": "Spikeball",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 14,
+    "name": "Hud",
+    "type": "HUD.HUD",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 15,
+    "name": "OrbLogic",
+    "type": "OrbLogic.OrbLogic",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 16,
+    "name": "CrackedWalls",
+    "type": "ICollection<CrackedWall>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 17,
+    "name": "BGMushrooms",
+    "type": "ICollection<BGMushroom>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 18,
+    "name": "MovingPlatforms",
+    "type": "ICollection<MovingPlatform>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 19,
+    "name": "Brambles",
+    "type": "ICollection<Brambles>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 20,
+    "name": "Icicles",
+    "type": "ICollection<Icicle>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 21,
+    "name": "SnowClumps",
+    "type": "ICollection<SnowClump>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 22,
+    "name": "SwitchBlocks",
+    "type": "ICollection<SwitchBlock>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 23,
+    "name": "SwitchBlockControl",
+    "type": "SwitchBlockControl",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 24,
+    "name": "ShiftBlocks",
+    "type": "ICollection<ShiftBlock>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 25,
+    "name": "ProximityBlocks",
+    "type": "ICollection<ProximityBlock>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 26,
+    "name": "MoonGlassBlocks",
+    "type": "ICollection<MoonGlassBlock>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 27,
+    "name": "GhostPlatforms",
+    "type": "ICollection<GhostPlatform>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 28,
+    "name": "LoopPlatforms",
+    "type": "ICollection<LoopPlatform>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 29,
+    "name": "RotatePlatforms",
+    "type": "ICollection<RotatePlatform>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 30,
+    "name": "SensorBlocks",
+    "type": "ICollection<SensorBlock>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 31,
+    "name": "CrumbleBlocks",
+    "type": "ICollection<CrumbleBlock>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 32,
+    "name": "RoundData",
+    "type": "Dictionary<int, RoundData>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 33,
+    "name": "Prisms",
+    "type": "ICollection<Prism>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 34,
+    "name": "CrumbleWalls",
+    "type": "ICollection<CrumbleWall>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 35,
+    "name": "TeamRevivers",
+    "type": "ICollection<TeamReviver>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 36,
+    "name": "PlayerGhosts",
+    "type": "ICollection<LevelEntity.Player.PlayerGhost>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 37,
+    "name": "Enemies",
+    "type": "EnemiesState",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 38,
+    "name": "Dummies",
+    "type": "ICollection<Dummy>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 39,
+    "name": "DummyHeads",
+    "type": "ICollection<DummyHead>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 40,
+    "name": "Hats",
+    "type": "ICollection<Hat>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 41,
+    "name": "Ices",
+    "type": "ICollection<Ice>",
+    "file": "Models/Entity/Entities.cs"
+   },
+   {
+    "key": 42,
+    "name": "HeavyPhysicsObjects",
+    "type": "ICollection<HeavyPhysicsObject>",
+    "file": "Models/Entity/Entities.cs"
+   }
+  ],
+  "EventLog": [
+   {
+    "key": 0,
+    "name": "GainPoints",
+    "type": "ICollection<GainPoint>",
+    "file": "Models/EventLog/EventLog.cs"
+   },
+   {
+    "key": 1,
+    "name": "LosePoints",
+    "type": "ICollection<LosePoint>",
+    "file": "Models/EventLog/EventLog.cs"
+   },
+   {
+    "key": 2,
+    "name": "CrownChanges",
+    "type": "ICollection<CrownChange>",
+    "file": "Models/EventLog/EventLog.cs"
+   }
+  ],
+  "Explosion": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   },
+   {
+    "key": 1,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   },
+   {
+    "key": 2,
+    "name": "Counters",
+    "type": "IEnumerable<Counter>",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   },
+   {
+    "key": 3,
+    "name": "Alarm",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsSuper",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   },
+   {
+    "key": 5,
+    "name": "PlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   },
+   {
+    "key": 6,
+    "name": "Kills",
+    "type": "uint",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   },
+   {
+    "key": 7,
+    "name": "TriggerBomb",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   },
+   {
+    "key": 8,
+    "name": "BombTrap",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   },
+   {
+    "key": 9,
+    "name": "SharedCounters",
+    "type": "int[]",
+    "file": "Models/Entity/LevelEntity/Explosion.cs"
+   }
+  ],
+  "FeatherArrow": [
+   {
+    "key": 23,
+    "name": "MoveSine",
+    "type": "SineWave",
+    "file": "Models/Entity/LevelEntity/Arrows/FeatherArrow.cs"
+   },
+   {
+    "key": 24,
+    "name": "Perpendicular",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Arrows/FeatherArrow.cs"
+   }
+  ],
+  "FireControl": [
+   {
+    "key": 0,
+    "name": "Counter",
+    "type": "Counter",
+    "file": "Models/Component/FireControl.cs"
+   }
+  ],
+  "Flash": [
+   {
+    "key": 0,
+    "name": "IsFlashing",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Flash.cs"
+   },
+   {
+    "key": 1,
+    "name": "FlashCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Flash.cs"
+   },
+   {
+    "key": 2,
+    "name": "FlashInterval",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Flash.cs"
+   }
+  ],
+  "GainPoint": [
+   {
+    "key": 0,
+    "name": "ScoreIndex",
+    "type": "int",
+    "file": "Models/EventLog/GainPoint.cs"
+   },
+   {
+    "key": 1,
+    "name": "Order",
+    "type": "int",
+    "file": "Models/EventLog/GainPoint.cs"
+   }
+  ],
+  "GameState": [
+   {
+    "key": 0,
+    "name": "Entities",
+    "type": "Entity.Entities",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 1,
+    "name": "Layer",
+    "type": "Layer.Layer",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 2,
+    "name": "Session",
+    "type": "Session",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 3,
+    "name": "Rng",
+    "type": "Rng",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsLevelFrozen",
+    "type": "bool",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 5,
+    "name": "RoundLogic",
+    "type": "RoundLogic",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 6,
+    "name": "MatchStats",
+    "type": "IEnumerable<MatchStats>",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 8,
+    "name": "ScreenOffset",
+    "type": "Vector2f",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 9,
+    "name": "AdditionnalData",
+    "type": "Dictionary<string, string>",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 10,
+    "name": "Frame",
+    "type": "int",
+    "file": "Models/GameState.cs"
+   },
+   {
+    "key": 11,
+    "name": "ScreenShake",
+    "type": "Component.Counter",
+    "file": "Models/GameState.cs"
+   }
+  ],
+  "GhostPlatform": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/GhostPlatform.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/GhostPlatform.cs"
+   },
+   {
+    "key": 2,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/GhostPlatform.cs"
+   },
+   {
+    "key": 3,
+    "name": "SinkAmount",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Platform/GhostPlatform.cs"
+   }
+  ],
+  "HUD": [
+   {
+    "key": 0,
+    "name": "VersusStart",
+    "type": "VersusStart",
+    "file": "Models/Entity/HUD/HUD.cs"
+   },
+   {
+    "key": 1,
+    "name": "VersusRoundResults",
+    "type": "VersusRoundResults",
+    "file": "Models/Entity/HUD/HUD.cs"
+   },
+   {
+    "key": 2,
+    "name": "TrialsControl",
+    "type": "TrialsControl",
+    "file": "Models/Entity/HUD/HUD.cs"
+   }
+  ],
+  "Hat": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 2,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 3,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 4,
+    "name": "PlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 5,
+    "name": "HatState",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 6,
+    "name": "Spin",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 7,
+    "name": "SineCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 8,
+    "name": "SineRate",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 9,
+    "name": "Rotation",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 10,
+    "name": "Flipped",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 11,
+    "name": "Pending",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   },
+   {
+    "key": 12,
+    "name": "SineValue",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Hat.cs"
+   }
+  ],
+  "HeavyPhysicsObject": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   },
+   {
+    "key": 2,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   },
+   {
+    "key": 3,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   },
+   {
+    "key": 4,
+    "name": "Spin",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   },
+   {
+    "key": 5,
+    "name": "Rotation",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   },
+   {
+    "key": 6,
+    "name": "FadeAlarm",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   },
+   {
+    "key": 7,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   },
+   {
+    "key": 8,
+    "name": "Pending",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   },
+   {
+    "key": 9,
+    "name": "FadeTween",
+    "type": "Tween",
+    "file": "Models/Entity/LevelEntity/HeavyPhysicsObject.cs"
+   }
+  ],
+  "Ice": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Ice.cs"
+   },
+   {
+    "key": 1,
+    "name": "X",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Ice.cs"
+   },
+   {
+    "key": 2,
+    "name": "Width",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Ice.cs"
+   },
+   {
+    "key": 3,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Ice.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsActive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Ice.cs"
+   },
+   {
+    "key": 5,
+    "name": "HasTiles",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Ice.cs"
+   },
+   {
+    "key": 6,
+    "name": "OldTilesAlpha",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Ice.cs"
+   },
+   {
+    "key": 7,
+    "name": "OldTilesXOffset",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Ice.cs"
+   }
+  ],
+  "Icicle": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 1,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 2,
+    "name": "Falling",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 3,
+    "name": "CanFall",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 4,
+    "name": "VSpeed",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 5,
+    "name": "OwnerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 6,
+    "name": "CannotHitCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 7,
+    "name": "FallCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 8,
+    "name": "HasCannotHit",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 9,
+    "name": "CannotHitPlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 10,
+    "name": "HasCannotHitArrow",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 11,
+    "name": "CannotHitArrowActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 12,
+    "name": "IsActive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 13,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 14,
+    "name": "IsVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   },
+   {
+    "key": 15,
+    "name": "CannotHitIsGhost",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Icicle.cs"
+   }
+  ],
+  "JumpPad": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/JumpPad.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsOn",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/JumpPad.cs"
+   },
+   {
+    "key": 2,
+    "name": "ImageScaleYs",
+    "type": "float[]",
+    "file": "Models/Entity/LevelEntity/JumpPad.cs"
+   }
+  ],
+  "KillStats": [
+   {
+    "key": 0,
+    "name": "Kills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 1,
+    "name": "TeamKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 2,
+    "name": "SelfKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 3,
+    "name": "Environment",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 4,
+    "name": "Green",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 5,
+    "name": "Blue",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 6,
+    "name": "Pink",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 7,
+    "name": "Orange",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 8,
+    "name": "White",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 9,
+    "name": "Yellow",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 10,
+    "name": "Cyan",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 11,
+    "name": "Purple",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 12,
+    "name": "Red",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 13,
+    "name": "ArrowKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 14,
+    "name": "ShockKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 15,
+    "name": "ExplosionKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 16,
+    "name": "BramblesKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 17,
+    "name": "JumpedOnKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 18,
+    "name": "LavaKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 19,
+    "name": "SpikeBallKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 20,
+    "name": "OrbKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 21,
+    "name": "SquishKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 22,
+    "name": "CursedBowKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 23,
+    "name": "MiasmaKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 24,
+    "name": "EnemyKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   },
+   {
+    "key": 25,
+    "name": "ChaliceKills",
+    "type": "ulong",
+    "file": "Models/KillStats.cs"
+   }
+  ],
+  "Lantern": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Lantern.cs"
+   },
+   {
+    "key": 1,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Lantern.cs"
+   },
+   {
+    "key": 2,
+    "name": "IsFalling",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Lantern.cs"
+   },
+   {
+    "key": 3,
+    "name": "IsDead",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Lantern.cs"
+   },
+   {
+    "key": 4,
+    "name": "VSpeed",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Lantern.cs"
+   },
+   {
+    "key": 5,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Lantern.cs"
+   },
+   {
+    "key": 6,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Lantern.cs"
+   },
+   {
+    "key": 7,
+    "name": "ChainActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Lantern.cs"
+   }
+  ],
+  "LaserArrow": [
+   {
+    "key": 23,
+    "name": "Bounced",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Arrows/LaserArrow.cs"
+   },
+   {
+    "key": 24,
+    "name": "CanBounceIndefinitely",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/LaserArrow.cs"
+   }
+  ],
+  "Lava": [
+   {
+    "key": 0,
+    "name": "Side",
+    "type": "LavaSide",
+    "file": "Models/Entity/LevelEntity/Lava.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Lava.cs"
+   },
+   {
+    "key": 2,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Lava.cs"
+   },
+   {
+    "key": 3,
+    "name": "Percent",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Lava.cs"
+   },
+   {
+    "key": 4,
+    "name": "SineCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Lava.cs"
+   }
+  ],
+  "LavaControl": [
+   {
+    "key": 0,
+    "name": "Mode",
+    "type": "LavaMode",
+    "file": "Models/Entity/LevelEntity/LavaControl.cs"
+   },
+   {
+    "key": 1,
+    "name": "OwnerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/LavaControl.cs"
+   },
+   {
+    "key": 2,
+    "name": "TargetCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/LavaControl.cs"
+   },
+   {
+    "key": 3,
+    "name": "Target",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/LavaControl.cs"
+   },
+   {
+    "key": 4,
+    "name": "Lavas",
+    "type": "Lava[]",
+    "file": "Models/Entity/LevelEntity/LavaControl.cs"
+   }
+  ],
+  "Layer": [
+   {
+    "key": 0,
+    "name": "BackgroundElements",
+    "type": "IEnumerable<BGElement>",
+    "file": "Models/Layer/Layer.cs"
+   },
+   {
+    "key": 1,
+    "name": "ForegroundElements",
+    "type": "IEnumerable<BGElement>",
+    "file": "Models/Layer/Layer.cs"
+   },
+   {
+    "key": 3,
+    "name": "GameplayLayerActualDepthLookup",
+    "type": "Dictionary<int, double>",
+    "file": "Models/Layer/Layer.cs"
+   }
+  ],
+  "LoopPlatform": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/LoopPlatform.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/LoopPlatform.cs"
+   },
+   {
+    "key": 2,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/LoopPlatform.cs"
+   },
+   {
+    "key": 3,
+    "name": "SinkAmount",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Platform/LoopPlatform.cs"
+   },
+   {
+    "key": 4,
+    "name": "MoveAdd",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/LoopPlatform.cs"
+   },
+   {
+    "key": 5,
+    "name": "IsWaiting",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/LoopPlatform.cs"
+   }
+  ],
+  "LosePoint": [
+   {
+    "key": 0,
+    "name": "ScoreIndex",
+    "type": "int",
+    "file": "Models/EventLog/LosePoint.cs"
+   },
+   {
+    "key": 1,
+    "name": "Order",
+    "type": "int",
+    "file": "Models/EventLog/LosePoint.cs"
+   }
+  ],
+  "MatchStats": [
+   {
+    "key": 0,
+    "name": "Won",
+    "type": "bool",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 1,
+    "name": "GotWin",
+    "type": "bool",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 2,
+    "name": "PointsFromGoal",
+    "type": "int",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 3,
+    "name": "SpamShots",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 4,
+    "name": "ArrowsShot",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 5,
+    "name": "ArrowsCollected",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 6,
+    "name": "ArrowsCaught",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 7,
+    "name": "OwnArrowsCaught",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 8,
+    "name": "ShieldsBroken",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 9,
+    "name": "TreasuresTaken",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 10,
+    "name": "Dodges",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 11,
+    "name": "Jumps",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 12,
+    "name": "CrownSpawns",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 13,
+    "name": "FailedShots",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 14,
+    "name": "ExplosionsSurvived",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 15,
+    "name": "DeathsDuringDodgeCooldown",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 16,
+    "name": "HatsShotOff",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 17,
+    "name": "LedgeGrabbedKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 18,
+    "name": "WinnerKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 19,
+    "name": "BombMultiKill",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 20,
+    "name": "ScreenWraps",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 21,
+    "name": "ArrowScreenWraps",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 22,
+    "name": "KillsWhileDead",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 23,
+    "name": "CrownsPickedUp",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 24,
+    "name": "HatsPickedUp",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 25,
+    "name": "ArrowsStolen",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 26,
+    "name": "RoundSweeps",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 27,
+    "name": "FurthestBehind",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 28,
+    "name": "MostBouncesLaserKill",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 29,
+    "name": "DrillHits",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 30,
+    "name": "DodgesTooLate",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 31,
+    "name": "GracePeriodCatches",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 32,
+    "name": "SelfLaserKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 33,
+    "name": "FastestKill",
+    "type": "long",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 34,
+    "name": "MostBoltTurns",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 35,
+    "name": "DodgeStomps",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 36,
+    "name": "TeamArrowCatches",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 37,
+    "name": "KillsAsGhost",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 38,
+    "name": "GhostKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 39,
+    "name": "SurvivedWithNoKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 40,
+    "name": "Revives",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 41,
+    "name": "TriggerBombKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 42,
+    "name": "TriggerBombsLost",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 43,
+    "name": "DroppedArrowKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 44,
+    "name": "HyperArrowKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 45,
+    "name": "HyperDeaths",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 46,
+    "name": "HyperSelfKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 47,
+    "name": "HyperStomps",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 48,
+    "name": "BombsDefused",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 49,
+    "name": "EnemyInPrismKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 50,
+    "name": "SelfInPrismKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 51,
+    "name": "EnemyInTeamPrismKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 52,
+    "name": "BombTrapKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 53,
+    "name": "CrushOthersKills",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 54,
+    "name": "KillsDuringMiasma",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 55,
+    "name": "DuckDances",
+    "type": "uint",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 56,
+    "name": "LongestShot",
+    "type": "float",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 57,
+    "name": "FastFallFrames",
+    "type": "float",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 58,
+    "name": "DuckFrames",
+    "type": "float",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 59,
+    "name": "LedgeFrames",
+    "type": "float",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 60,
+    "name": "FramesAlive",
+    "type": "float",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 61,
+    "name": "Kills",
+    "type": "KillStats",
+    "file": "Models/MatchStats.cs"
+   },
+   {
+    "key": 62,
+    "name": "Deaths",
+    "type": "KillStats",
+    "file": "Models/MatchStats.cs"
+   }
+  ],
+  "Miasma": [
+   {
+    "key": 0,
+    "name": "Counter",
+    "type": "float",
+    "file": "Models/Miasma.cs"
+   },
+   {
+    "key": 1,
+    "name": "Mode",
+    "type": "int",
+    "file": "Models/Miasma.cs"
+   },
+   {
+    "key": 2,
+    "name": "Ticks",
+    "type": "float",
+    "file": "Models/Miasma.cs"
+   },
+   {
+    "key": 3,
+    "name": "Dir",
+    "type": "int",
+    "file": "Models/Miasma.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsDissipating",
+    "type": "bool",
+    "file": "Models/Miasma.cs"
+   },
+   {
+    "key": 5,
+    "name": "DissipateTicks",
+    "type": "float",
+    "file": "Models/Miasma.cs"
+   },
+   {
+    "key": 6,
+    "name": "DissipateStartPercent",
+    "type": "float",
+    "file": "Models/Miasma.cs"
+   },
+   {
+    "key": 7,
+    "name": "DissipateStartSideWeight",
+    "type": "float",
+    "file": "Models/Miasma.cs"
+   },
+   {
+    "key": 8,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Miasma.cs"
+   }
+  ],
+  "MoonGlassBlock": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/MoonGlassBlock.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/MoonGlassBlock.cs"
+   },
+   {
+    "key": 2,
+    "name": "Width",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Platform/MoonGlassBlock.cs"
+   },
+   {
+    "key": 3,
+    "name": "Height",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Platform/MoonGlassBlock.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/MoonGlassBlock.cs"
+   },
+   {
+    "key": 5,
+    "name": "IsExploding",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/MoonGlassBlock.cs"
+   },
+   {
+    "key": 6,
+    "name": "ExplodeWaitTicks",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Platform/MoonGlassBlock.cs"
+   },
+   {
+    "key": 7,
+    "name": "EmittedCells",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Platform/MoonGlassBlock.cs"
+   }
+  ],
+  "MovingPlatform": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 1,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 2,
+    "name": "MoveTarget",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 3,
+    "name": "Start",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 4,
+    "name": "End",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 5,
+    "name": "Counter",
+    "type": "Counter",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 6,
+    "name": "ShakeCounter",
+    "type": "Counter",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 7,
+    "name": "Cataclysm",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 8,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 9,
+    "name": "IsActive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   },
+   {
+    "key": 10,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/MovingPlatform.cs"
+   }
+  ],
+  "Orb": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 1,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 2,
+    "name": "VSpeed",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 3,
+    "name": "SineCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 4,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 5,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 6,
+    "name": "IsFalling",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 7,
+    "name": "OwnerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 8,
+    "name": "StartY",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 9,
+    "name": "Explodes",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 10,
+    "name": "HasCannotHit",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 11,
+    "name": "CannotHitPlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   },
+   {
+    "key": 12,
+    "name": "CannotHitIsGhost",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Orb.cs"
+   }
+  ],
+  "OrbLogic": [
+   {
+    "key": 0,
+    "name": "Time",
+    "type": "Time",
+    "file": "Models/OrbLogic/OrbLogic.cs"
+   },
+   {
+    "key": 1,
+    "name": "Dark",
+    "type": "Dark",
+    "file": "Models/OrbLogic/OrbLogic.cs"
+   },
+   {
+    "key": 2,
+    "name": "Space",
+    "type": "Space",
+    "file": "Models/OrbLogic/OrbLogic.cs"
+   },
+   {
+    "key": 3,
+    "name": "Chaos",
+    "type": "CounterOrb",
+    "file": "Models/OrbLogic/OrbLogic.cs"
+   }
+  ],
+  "Pickup": [
+   {
+    "key": 0,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 1,
+    "name": "Type",
+    "type": "PickupState",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 2,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 3,
+    "name": "TargetPosition",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 4,
+    "name": "SineCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 5,
+    "name": "TweenTimer",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 6,
+    "name": "CollidableTimer",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 7,
+    "name": "PlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 8,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 9,
+    "name": "MarkedForRemoval",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 10,
+    "name": "Sprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 11,
+    "name": "FinishedUnpack",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 12,
+    "name": "BottomlessChestDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 13,
+    "name": "TimeoutCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   },
+   {
+    "key": 14,
+    "name": "Flash",
+    "type": "Flash",
+    "file": "Models/Entity/LevelEntity/Chest/Pickup.cs"
+   }
+  ],
+  "Player": [
+   {
+    "key": 0,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsDead",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 2,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 3,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 4,
+    "name": "Facing",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 5,
+    "name": "ArrowsInventory",
+    "type": "PlayerArrowsInventory",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 6,
+    "name": "WallStickMax",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 7,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 8,
+    "name": "FlapGravity",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 9,
+    "name": "CanHyper",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 10,
+    "name": "State",
+    "type": "PlayerState",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 11,
+    "name": "JumpBufferCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 12,
+    "name": "DodgeEndCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 13,
+    "name": "DodgeStallCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 14,
+    "name": "JumpGraceCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 15,
+    "name": "DodgeCatchCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 16,
+    "name": "DyingCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 17,
+    "name": "FlapBounceCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 18,
+    "name": "WingsFireCounter",
+    "type": "Counter",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 19,
+    "name": "FireControl",
+    "type": "FireControl",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 20,
+    "name": "DodgeSlide",
+    "type": "DodgeSlide",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 21,
+    "name": "DodgeCooldown",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 22,
+    "name": "Scheduler",
+    "type": "Scheduler",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 23,
+    "name": "Hitbox",
+    "type": "Hitbox",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 24,
+    "name": "AutoMove",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 25,
+    "name": "Aiming",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 26,
+    "name": "CanVarJump",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 27,
+    "name": "IsOnGround",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 28,
+    "name": "DuckSlipCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 29,
+    "name": "IsShieldVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 30,
+    "name": "IsWingsVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 31,
+    "name": "Flash",
+    "type": "Flash",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 32,
+    "name": "DeathArrowDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 33,
+    "name": "Index",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 34,
+    "name": "ShouldDrawSelf",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 35,
+    "name": "ShouldStartAimingDown",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 36,
+    "name": "GraceLedgeDir",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 37,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 38,
+    "name": "MarkedForRemoval",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 39,
+    "name": "LastPlatformDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 40,
+    "name": "Animations",
+    "type": "PlayerAnimations",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 41,
+    "name": "LastAimDir",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 42,
+    "name": "Cling",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 43,
+    "name": "HasSpeedBoots",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 44,
+    "name": "IsInvisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 45,
+    "name": "ShouldAutoBounce",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 46,
+    "name": "IsAimingRight",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 47,
+    "name": "SlipperyControl",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 48,
+    "name": "CanDetonateCounter",
+    "type": "Counter",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 49,
+    "name": "DidDetonate",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 50,
+    "name": "TriggerArrowDepths",
+    "type": "List<double>",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 51,
+    "name": "CanDoubleJump",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 52,
+    "name": "ArrowRegenCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 53,
+    "name": "ShieldRegenCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 54,
+    "name": "SpamShotCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 55,
+    "name": "HatState",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 56,
+    "name": "DodgeCurseSatisfied",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 57,
+    "name": "DodgeSpeed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 58,
+    "name": "LastCaughtArrowDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 59,
+    "name": "InvisOpacity",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 60,
+    "name": "RemovedDeathArrow",
+    "type": "Arrows.Arrow",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   },
+   {
+    "key": 61,
+    "name": "AimDirection",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/Player.cs"
+   }
+  ],
+  "PlayerAnimations": [
+   {
+    "key": 0,
+    "name": "Body",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/Player/PlayerAnimations.cs"
+   },
+   {
+    "key": 1,
+    "name": "Head",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/Player/PlayerAnimations.cs"
+   },
+   {
+    "key": 2,
+    "name": "HeadBack",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/Player/PlayerAnimations.cs"
+   },
+   {
+    "key": 3,
+    "name": "Bow",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/Player/PlayerAnimations.cs"
+   },
+   {
+    "key": 4,
+    "name": "Shield",
+    "type": "PlayerShield",
+    "file": "Models/Entity/LevelEntity/Player/PlayerAnimations.cs"
+   },
+   {
+    "key": 5,
+    "name": "Wings",
+    "type": "PlayerWings",
+    "file": "Models/Entity/LevelEntity/Player/PlayerAnimations.cs"
+   }
+  ],
+  "PlayerArrowsInventory": [
+   {
+    "key": 0,
+    "name": "Arrows",
+    "type": "IEnumerable<ArrowTypes>",
+    "file": "Models/Entity/LevelEntity/Player/PlayerArrowsInventory.cs"
+   },
+   {
+    "key": 1,
+    "name": "SortSet",
+    "type": "IEnumerable<ArrowTypes>",
+    "file": "Models/Entity/LevelEntity/Player/PlayerArrowsInventory.cs"
+   }
+  ],
+  "PlayerCorpse": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 1,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 2,
+    "name": "PlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 3,
+    "name": "KillerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 4,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 5,
+    "name": "Facing",
+    "type": "Facing",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 6,
+    "name": "FallSpriteCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 7,
+    "name": "Pinned",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 8,
+    "name": "ArrowCushion",
+    "type": "ArrowCushion",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 9,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 10,
+    "name": "AgainstWall",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 11,
+    "name": "ExplodingCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 12,
+    "name": "Arrows",
+    "type": "PlayerArrowsInventory",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 13,
+    "name": "DropDir",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 14,
+    "name": "DropArrowAlarmFramesLeft",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 15,
+    "name": "Reviving",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 16,
+    "name": "Revived",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 17,
+    "name": "Ledge",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 18,
+    "name": "IgnoreJumpThrus",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 19,
+    "name": "Squished",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 20,
+    "name": "SquishedCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 21,
+    "name": "GhostSpawnCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 22,
+    "name": "PrismHit",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 23,
+    "name": "PrismFall",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 24,
+    "name": "PrismTicks",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 25,
+    "name": "HasBrambles",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 26,
+    "name": "BrambleTicks",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 27,
+    "name": "BrambleCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 28,
+    "name": "BramblesVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 29,
+    "name": "NotCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 30,
+    "name": "NotPushable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 31,
+    "name": "DodgeTooLateCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   },
+   {
+    "key": 32,
+    "name": "Depth",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerCorpse.cs"
+   }
+  ],
+  "PlayerGhost": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 1,
+    "name": "PlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 2,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 3,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 4,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 5,
+    "name": "Facing",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 6,
+    "name": "State",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 7,
+    "name": "SwitchToState",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 8,
+    "name": "StateCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 9,
+    "name": "Sine",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 10,
+    "name": "LastDir",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 11,
+    "name": "HasLastDir",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 12,
+    "name": "MoveMax",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 13,
+    "name": "DodgeCooldown",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 14,
+    "name": "KillDelayCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 15,
+    "name": "Health",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 16,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 17,
+    "name": "Seek",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 18,
+    "name": "Sprite",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 19,
+    "name": "DespawnCorpseActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 20,
+    "name": "DespawnStart",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   },
+   {
+    "key": 21,
+    "name": "PreviousPosition",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Player/PlayerGhost.cs"
+   }
+  ],
+  "PlayerShield": [
+   {
+    "key": 0,
+    "name": "Shield",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Player/PlayerShield.cs"
+   },
+   {
+    "key": 1,
+    "name": "SineCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerShield.cs"
+   }
+  ],
+  "PlayerState": [
+   {
+    "key": 0,
+    "name": "CurrentState",
+    "type": "PlayerStates",
+    "file": "Models/Entity/LevelEntity/Player/PlayerState.cs"
+   },
+   {
+    "key": 1,
+    "name": "PreviousState",
+    "type": "PlayerStates",
+    "file": "Models/Entity/LevelEntity/Player/PlayerState.cs"
+   }
+  ],
+  "PlayerWings": [
+   {
+    "key": 0,
+    "name": "Wings",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/Player/PlayerWings.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsGaining",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Player/PlayerWings.cs"
+   },
+   {
+    "key": 2,
+    "name": "SpriteScaleTweenTimer",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Player/PlayerWings.cs"
+   }
+  ],
+  "Prism": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 2,
+    "name": "Counter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 3,
+    "name": "Finished",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 4,
+    "name": "StartedShaking",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 5,
+    "name": "OwnerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 6,
+    "name": "EncasedPlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 7,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 8,
+    "name": "OnlyCollidableSwitch",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 9,
+    "name": "OnlyPlayerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   },
+   {
+    "key": 10,
+    "name": "EncasedEnemyActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Prism.cs"
+   }
+  ],
+  "PrismArrow": [
+   {
+    "key": 23,
+    "name": "NormalSprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Arrows/PrismArrow.cs"
+   },
+   {
+    "key": 24,
+    "name": "BuriedSprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Arrows/PrismArrow.cs"
+   }
+  ],
+  "ProximityBlock": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/ProximityBlock.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/ProximityBlock.cs"
+   },
+   {
+    "key": 2,
+    "name": "Transitioning",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/ProximityBlock.cs"
+   },
+   {
+    "key": 3,
+    "name": "DisappearTween",
+    "type": "Tween",
+    "file": "Models/Entity/LevelEntity/Platform/ProximityBlock.cs"
+   },
+   {
+    "key": 4,
+    "name": "AppearTween",
+    "type": "Tween",
+    "file": "Models/Entity/LevelEntity/Platform/ProximityBlock.cs"
+   }
+  ],
+  "QuestSpawnPortal": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/QuestSpawnPortal.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/QuestSpawnPortal.cs"
+   },
+   {
+    "key": 2,
+    "name": "Appeared",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/QuestSpawnPortal.cs"
+   },
+   {
+    "key": 3,
+    "name": "ToSpawn",
+    "type": "List<string>",
+    "file": "Models/Entity/LevelEntity/QuestSpawnPortal.cs"
+   },
+   {
+    "key": 4,
+    "name": "LastFacing",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/QuestSpawnPortal.cs"
+   },
+   {
+    "key": 5,
+    "name": "AutoDisappear",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/QuestSpawnPortal.cs"
+   },
+   {
+    "key": 6,
+    "name": "AddCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/QuestSpawnPortal.cs"
+   },
+   {
+    "key": 7,
+    "name": "Sprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/QuestSpawnPortal.cs"
+   },
+   {
+    "key": 8,
+    "name": "AppearCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/QuestSpawnPortal.cs"
+   }
+  ],
+  "Rng": [
+   {
+    "key": 0,
+    "name": "Seed",
+    "type": "int",
+    "file": "Models/Rng.cs"
+   },
+   {
+    "key": 1,
+    "name": "S0",
+    "type": "ulong",
+    "file": "Models/Rng.cs"
+   },
+   {
+    "key": 2,
+    "name": "S1",
+    "type": "ulong",
+    "file": "Models/Rng.cs"
+   },
+   {
+    "key": 3,
+    "name": "S2",
+    "type": "ulong",
+    "file": "Models/Rng.cs"
+   },
+   {
+    "key": 4,
+    "name": "S3",
+    "type": "ulong",
+    "file": "Models/Rng.cs"
+   }
+  ],
+  "RotatePlatform": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/RotatePlatform.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/RotatePlatform.cs"
+   },
+   {
+    "key": 2,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/RotatePlatform.cs"
+   },
+   {
+    "key": 3,
+    "name": "SinkAmount",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Platform/RotatePlatform.cs"
+   },
+   {
+    "key": 4,
+    "name": "CurrentAngle",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Platform/RotatePlatform.cs"
+   }
+  ],
+  "RoundData": [
+   {
+    "key": 0,
+    "name": "Chests",
+    "type": "List<Chest>",
+    "file": "Models/Entity/RoundData.cs"
+   },
+   {
+    "key": 1,
+    "name": "Orbs",
+    "type": "List<Orb>",
+    "file": "Models/Entity/RoundData.cs"
+   },
+   {
+    "key": 2,
+    "name": "LavaControl",
+    "type": "LavaControl",
+    "file": "Models/Entity/RoundData.cs"
+   }
+  ],
+  "RoundLevels": [
+   {
+    "key": 0,
+    "name": "Nexts",
+    "type": "IEnumerable<string>",
+    "file": "Models/RoundLevels.cs"
+   },
+   {
+    "key": 1,
+    "name": "Last",
+    "type": "string",
+    "file": "Models/RoundLevels.cs"
+   }
+  ],
+  "RoundLogic": [
+   {
+    "key": 0,
+    "name": "WasFinalKill",
+    "type": "bool",
+    "file": "Models/RoundLogic.cs"
+   },
+   {
+    "key": 1,
+    "name": "SpotlightDephts",
+    "type": "ICollection<double>",
+    "file": "Models/RoundLogic.cs"
+   },
+   {
+    "key": 2,
+    "name": "Time",
+    "type": "long",
+    "file": "Models/RoundLogic.cs"
+   },
+   {
+    "key": 3,
+    "name": "EventLogs",
+    "type": "EventLog.EventLog",
+    "file": "Models/RoundLogic.cs"
+   },
+   {
+    "key": 4,
+    "name": "RoundLevels",
+    "type": "RoundLevels",
+    "file": "Models/RoundLogic.cs"
+   },
+   {
+    "key": 5,
+    "name": "Kills",
+    "type": "int[]",
+    "file": "Models/RoundLogic.cs"
+   }
+  ],
+  "SFX": [
+   {
+    "key": 0,
+    "name": "Name",
+    "type": "string",
+    "file": "Models/SFX.cs"
+   },
+   {
+    "key": 1,
+    "name": "Frame",
+    "type": "int",
+    "file": "Models/SFX.cs"
+   },
+   {
+    "key": 2,
+    "name": "Volume",
+    "type": "float",
+    "file": "Models/SFX.cs"
+   },
+   {
+    "key": 3,
+    "name": "Pitch",
+    "type": "float",
+    "file": "Models/SFX.cs"
+   },
+   {
+    "key": 4,
+    "name": "Pan",
+    "type": "float",
+    "file": "Models/SFX.cs"
+   },
+   {
+    "key": 5,
+    "name": "ObeysMasterPitch",
+    "type": "bool",
+    "file": "Models/SFX.cs"
+   }
+  ],
+  "Scheduler": [
+   {
+    "key": 0,
+    "name": "SchedulerActions",
+    "type": "List<string>",
+    "file": "Models/Entity/LevelEntity/Player/Scheduler.cs"
+   },
+   {
+    "key": 1,
+    "name": "SchedulerCounters",
+    "type": "List<float>",
+    "file": "Models/Entity/LevelEntity/Player/Scheduler.cs"
+   },
+   {
+    "key": 2,
+    "name": "SchedulerStartCounters",
+    "type": "List<int>",
+    "file": "Models/Entity/LevelEntity/Player/Scheduler.cs"
+   }
+  ],
+  "SensorBlock": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/SensorBlock.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/SensorBlock.cs"
+   },
+   {
+    "key": 2,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/SensorBlock.cs"
+   },
+   {
+    "key": 3,
+    "name": "SequenceCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Platform/SensorBlock.cs"
+   },
+   {
+    "key": 4,
+    "name": "SquisherIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Platform/SensorBlock.cs"
+   }
+  ],
+  "Session": [
+   {
+    "key": 0,
+    "name": "RoundEndCounter",
+    "type": "float",
+    "file": "Models/Session.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsEnding",
+    "type": "bool",
+    "file": "Models/Session.cs"
+   },
+   {
+    "key": 2,
+    "name": "Miasma",
+    "type": "Miasma",
+    "file": "Models/Session.cs"
+   },
+   {
+    "key": 3,
+    "name": "RoundStarted",
+    "type": "bool",
+    "file": "Models/Session.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsDone",
+    "type": "bool",
+    "file": "Models/Session.cs"
+   },
+   {
+    "key": 5,
+    "name": "RoundIndex",
+    "type": "int",
+    "file": "Models/Session.cs"
+   },
+   {
+    "key": 6,
+    "name": "Scores",
+    "type": "int[]",
+    "file": "Models/Session.cs"
+   },
+   {
+    "key": 7,
+    "name": "OldScores",
+    "type": "int[]",
+    "file": "Models/Session.cs"
+   },
+   {
+    "key": 9,
+    "name": "GhostWaitCounter",
+    "type": "float",
+    "file": "Models/Session.cs"
+   }
+  ],
+  "ShiftBlock": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/ShiftBlock.cs"
+   },
+   {
+    "key": 1,
+    "name": "MoveFrom",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/ShiftBlock.cs"
+   },
+   {
+    "key": 2,
+    "name": "MoveTo",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/ShiftBlock.cs"
+   },
+   {
+    "key": 3,
+    "name": "MoveLerp",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Platform/ShiftBlock.cs"
+   },
+   {
+    "key": 4,
+    "name": "State",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Platform/ShiftBlock.cs"
+   },
+   {
+    "key": 5,
+    "name": "Counter",
+    "type": "Counter",
+    "file": "Models/Entity/LevelEntity/Platform/ShiftBlock.cs"
+   },
+   {
+    "key": 6,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/ShiftBlock.cs"
+   },
+   {
+    "key": 7,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Platform/ShiftBlock.cs"
+   }
+  ],
+  "SineWave": [
+   {
+    "key": 0,
+    "name": "Counter",
+    "type": "float",
+    "file": "Models/Component/SineWave.cs"
+   }
+  ],
+  "Slime": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 2,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 3,
+    "name": "PreviousPosition",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 4,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 5,
+    "name": "Facing",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 6,
+    "name": "State",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 7,
+    "name": "SwitchToState",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 8,
+    "name": "StateCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 9,
+    "name": "StatePhase",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 10,
+    "name": "Health",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 11,
+    "name": "KillerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 12,
+    "name": "Dead",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 13,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 14,
+    "name": "Seek",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 15,
+    "name": "SlimeColor",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 16,
+    "name": "Sprite",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   },
+   {
+    "key": 17,
+    "name": "ScaleSine",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Slime.cs"
+   }
+  ],
+  "SnowClump": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/SnowClump.cs"
+   },
+   {
+    "key": 1,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/SnowClump.cs"
+   },
+   {
+    "key": 2,
+    "name": "Melting",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/SnowClump.cs"
+   },
+   {
+    "key": 3,
+    "name": "Alpha",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/SnowClump.cs"
+   },
+   {
+    "key": 4,
+    "name": "SolidActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/SnowClump.cs"
+   },
+   {
+    "key": 5,
+    "name": "SolidOffset",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/SnowClump.cs"
+   },
+   {
+    "key": 6,
+    "name": "IsActive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/SnowClump.cs"
+   },
+   {
+    "key": 7,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/SnowClump.cs"
+   },
+   {
+    "key": 8,
+    "name": "IsVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/SnowClump.cs"
+   }
+  ],
+  "Space": [
+   {
+    "key": 0,
+    "name": "SpaceCounter",
+    "type": "Counter",
+    "file": "Models/OrbLogic/Space.cs"
+   },
+   {
+    "key": 1,
+    "name": "TargetSpaceSpeed",
+    "type": "Vector2f",
+    "file": "Models/OrbLogic/Space.cs"
+   },
+   {
+    "key": 2,
+    "name": "SpaceSpeed",
+    "type": "Vector2f",
+    "file": "Models/OrbLogic/Space.cs"
+   },
+   {
+    "key": 3,
+    "name": "ScreenOffsetStart",
+    "type": "Vector2f",
+    "file": "Models/OrbLogic/Space.cs"
+   },
+   {
+    "key": 4,
+    "name": "ScreenOffsetEnd",
+    "type": "Vector2f",
+    "file": "Models/OrbLogic/Space.cs"
+   },
+   {
+    "key": 5,
+    "name": "SpaceTweenTimer",
+    "type": "float",
+    "file": "Models/OrbLogic/Space.cs"
+   },
+   {
+    "key": 6,
+    "name": "ScreenOffset",
+    "type": "Vector2f",
+    "file": "Models/OrbLogic/Space.cs"
+   }
+  ],
+  "Spikeball": [
+   {
+    "key": 0,
+    "name": "RotatePercent",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Spikeball.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsFirstHalf",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Spikeball.cs"
+   },
+   {
+    "key": 2,
+    "name": "ShakeCounter",
+    "type": "Counter",
+    "file": "Models/Entity/LevelEntity/Spikeball.cs"
+   },
+   {
+    "key": 3,
+    "name": "SpinTimer",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Spikeball.cs"
+   },
+   {
+    "key": 4,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Spikeball.cs"
+   },
+   {
+    "key": 5,
+    "name": "SpinRate",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/Spikeball.cs"
+   }
+  ],
+  "Sprite": [
+   {
+    "key": 0,
+    "name": "CurrentAnimID",
+    "type": "T",
+    "file": "Models/Sprite.cs"
+   },
+   {
+    "key": 1,
+    "name": "CurrentFrame",
+    "type": "int",
+    "file": "Models/Sprite.cs"
+   },
+   {
+    "key": 2,
+    "name": "AnimationFrame",
+    "type": "int",
+    "file": "Models/Sprite.cs"
+   },
+   {
+    "key": 3,
+    "name": "Timer",
+    "type": "float",
+    "file": "Models/Sprite.cs"
+   },
+   {
+    "key": 4,
+    "name": "Finished",
+    "type": "bool",
+    "file": "Models/Sprite.cs"
+   },
+   {
+    "key": 5,
+    "name": "Playing",
+    "type": "bool",
+    "file": "Models/Sprite.cs"
+   },
+   {
+    "key": 6,
+    "name": "Scale",
+    "type": "Vector2f",
+    "file": "Models/Sprite.cs"
+   },
+   {
+    "key": 7,
+    "name": "Rate",
+    "type": "float",
+    "file": "Models/Sprite.cs"
+   },
+   {
+    "key": 8,
+    "name": "Rotation",
+    "type": "float",
+    "file": "Models/Sprite.cs"
+   }
+  ],
+  "SuperBombArrow": [
+   {
+    "key": 23,
+    "name": "CanExplode",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/SuperBombArrow.cs"
+   },
+   {
+    "key": 24,
+    "name": "ExplodeAlarm",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/Arrows/SuperBombArrow.cs"
+   },
+   {
+    "key": 25,
+    "name": "NormalSprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Arrows/SuperBombArrow.cs"
+   },
+   {
+    "key": 26,
+    "name": "BuriedSprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Arrows/SuperBombArrow.cs"
+   }
+  ],
+  "SwitchBlock": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/Platform/SwitchBlock.cs"
+   },
+   {
+    "key": 1,
+    "name": "On",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/SwitchBlock.cs"
+   },
+   {
+    "key": 2,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Platform/SwitchBlock.cs"
+   }
+  ],
+  "SwitchBlockControl": [
+   {
+    "key": 0,
+    "name": "Timer",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/SwitchBlockControl.cs"
+   },
+   {
+    "key": 1,
+    "name": "IsActive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/SwitchBlockControl.cs"
+   }
+  ],
+  "TeamReviver": [
+   {
+    "key": 0,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 1,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 2,
+    "name": "CorpseActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 3,
+    "name": "Mode",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 4,
+    "name": "IsReviving",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 5,
+    "name": "ReviveCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 6,
+    "name": "CanRevive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 7,
+    "name": "Reviver",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 8,
+    "name": "Finished",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 9,
+    "name": "LevitateCorpse",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 10,
+    "name": "PlayerCanRevive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 11,
+    "name": "AutoRevive",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 12,
+    "name": "IsRevivingHitbox",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 13,
+    "name": "CanReviveAlarm",
+    "type": "Component.Alarm",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 14,
+    "name": "TargetPosition",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 15,
+    "name": "Sine",
+    "type": "Component.SineWave",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 16,
+    "name": "ReviveSequenceCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   },
+   {
+    "key": 17,
+    "name": "ArrowSine",
+    "type": "Component.SineWave",
+    "file": "Models/Entity/LevelEntity/TeamReviver.cs"
+   }
+  ],
+  "TechnoMage": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 2,
+    "name": "PositionCounter",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 3,
+    "name": "PreviousPosition",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 4,
+    "name": "Speed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 5,
+    "name": "Facing",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 6,
+    "name": "State",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 7,
+    "name": "SwitchToState",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 8,
+    "name": "StateCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 9,
+    "name": "StatePhase",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 10,
+    "name": "ShotIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 11,
+    "name": "Health",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 12,
+    "name": "KillerIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 13,
+    "name": "Dead",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 14,
+    "name": "IsCollidable",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 15,
+    "name": "Seek",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 16,
+    "name": "Sprite",
+    "type": "Sprite<string>",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 17,
+    "name": "TargetSpeed",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 18,
+    "name": "MoveSineCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 19,
+    "name": "MoveSineRate",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 20,
+    "name": "TargetIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   },
+   {
+    "key": 21,
+    "name": "TrackedState",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMage.cs"
+   }
+  ],
+  "TechnoMissile": [
+   {
+    "key": 0,
+    "name": "ActualDepth",
+    "type": "double",
+    "file": "Models/Entity/LevelEntity/TechnoMissile.cs"
+   },
+   {
+    "key": 1,
+    "name": "Position",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/TechnoMissile.cs"
+   },
+   {
+    "key": 2,
+    "name": "Normal",
+    "type": "Vector2f",
+    "file": "Models/Entity/LevelEntity/TechnoMissile.cs"
+   },
+   {
+    "key": 3,
+    "name": "Speed",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/TechnoMissile.cs"
+   },
+   {
+    "key": 4,
+    "name": "TargetIndex",
+    "type": "int",
+    "file": "Models/Entity/LevelEntity/TechnoMissile.cs"
+   },
+   {
+    "key": 5,
+    "name": "ExplodeCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/TechnoMissile.cs"
+   },
+   {
+    "key": 6,
+    "name": "CollidableCounter",
+    "type": "float",
+    "file": "Models/Entity/LevelEntity/TechnoMissile.cs"
+   }
+  ],
+  "Time": [
+   {
+    "key": 0,
+    "name": "Counter",
+    "type": "CounterOrb",
+    "file": "Models/OrbLogic/Time.cs"
+   },
+   {
+    "key": 1,
+    "name": "EngineTimeRate",
+    "type": "float",
+    "file": "Models/OrbLogic/Time.cs"
+   },
+   {
+    "key": 2,
+    "name": "EngineTimeMult",
+    "type": "float",
+    "file": "Models/OrbLogic/Time.cs"
+   },
+   {
+    "key": 3,
+    "name": "GameRateTarget",
+    "type": "float",
+    "file": "Models/OrbLogic/Time.cs"
+   },
+   {
+    "key": 4,
+    "name": "GameRateEased",
+    "type": "bool",
+    "file": "Models/OrbLogic/Time.cs"
+   }
+  ],
+  "TrialsControl": [
+   {
+    "key": 0,
+    "name": "Time",
+    "type": "long",
+    "file": "Models/Entity/HUD/TrialsControl.cs"
+   },
+   {
+    "key": 1,
+    "name": "Started",
+    "type": "bool",
+    "file": "Models/Entity/HUD/TrialsControl.cs"
+   },
+   {
+    "key": 2,
+    "name": "CanEnd",
+    "type": "bool",
+    "file": "Models/Entity/HUD/TrialsControl.cs"
+   },
+   {
+    "key": 3,
+    "name": "Drawing",
+    "type": "int",
+    "file": "Models/Entity/HUD/TrialsControl.cs"
+   }
+  ],
+  "TriggerArrow": [
+   {
+    "key": 23,
+    "name": "NormalSprite",
+    "type": "Sprite<int>",
+    "file": "Models/Entity/LevelEntity/Arrows/TriggerArrow.cs"
+   },
+   {
+    "key": 24,
+    "name": "PrimedAlarm",
+    "type": "Alarm",
+    "file": "Models/Entity/LevelEntity/Arrows/TriggerArrow.cs"
+   },
+   {
+    "key": 25,
+    "name": "IsLightVisible",
+    "type": "bool",
+    "file": "Models/Entity/LevelEntity/Arrows/TriggerArrow.cs"
+   }
+  ],
+  "Tween": [
+   {
+    "key": 0,
+    "name": "Duration",
+    "type": "int",
+    "file": "Models/Component/Tween.cs"
+   },
+   {
+    "key": 1,
+    "name": "FramesLeft",
+    "type": "float",
+    "file": "Models/Component/Tween.cs"
+   },
+   {
+    "key": 2,
+    "name": "Active",
+    "type": "bool",
+    "file": "Models/Component/Tween.cs"
+   }
+  ],
+  "Vector2f": [
+   {
+    "key": 0,
+    "name": "X",
+    "type": "float",
+    "file": "Models/Vector2f.cs"
+   },
+   {
+    "key": 1,
+    "name": "Y",
+    "type": "float",
+    "file": "Models/Vector2f.cs"
+   }
+  ],
+  "VersusRoundResults": [
+   {
+    "key": 0,
+    "name": "CoroutineState",
+    "type": "int",
+    "file": "Models/Entity/HUD/VersusRoundResults.cs"
+   }
+  ],
+  "VersusStart": [
+   {
+    "key": 0,
+    "name": "CoroutineState",
+    "type": "int",
+    "file": "Models/Entity/HUD/VersusStart.cs"
+   },
+   {
+    "key": 1,
+    "name": "TweenState",
+    "type": "int",
+    "file": "Models/Entity/HUD/VersusStart.cs"
+   }
+  ],
+  "Wiggler": [
+   {
+    "key": 0,
+    "name": "Counter",
+    "type": "float",
+    "file": "Models/Component/Wiggler.cs"
+   },
+   {
+    "key": 1,
+    "name": "SineCounter",
+    "type": "float",
+    "file": "Models/Component/Wiggler.cs"
+   },
+   {
+    "key": 2,
+    "name": "Value",
+    "type": "float",
+    "file": "Models/Component/Wiggler.cs"
+   },
+   {
+    "key": 3,
+    "name": "Active",
+    "type": "bool",
+    "file": "Models/Component/Wiggler.cs"
+   }
+  ]
+ }
+}

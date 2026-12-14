@@ -146,7 +146,20 @@ namespace TF.EX.Domain.CustomComponent
 
             if (IsButtonPressed(RawMenuButton.Confirm))
             {
-                if (selectedIndex == 0)
+                var chosen = CurrentOptions()[Math.Min(selectedIndex, CurrentOptions().Length - 1)];
+
+                if (!IsRankedPlayer() && Context.HostUi.PauseOptions != null && chosen != RESUME_LABEL && chosen != "QUIT" && chosen != "LEAVE MATCH")
+                {
+                    if (Context.HostUi.PauseChoose?.Invoke(chosen) == true)
+                    {
+                        Close();
+                    }
+                    else
+                    {
+                        selectedIndex = 0;
+                    }
+                }
+                else if (selectedIndex == 0)
                 {
                     Close();
                 }
@@ -182,6 +195,12 @@ namespace TF.EX.Domain.CustomComponent
             var height = 60f + (options.Length - 2) * LINE_HEIGHT;
             var isNoContestGreyed = IsRankedPlayer() && !IsNoContestAvailable();
 
+            if (Context.HostUi.DrawPause != null)
+            {
+                Context.HostUi.DrawPause("PAUSE", options, selectedIndex, "GAME KEEPS RUNNING");
+                return;
+            }
+
             Draw.Rect(centerX - width / 2f, TOP - 9f, width, height, Color.Black * 0.7f);
 
             DrawCentered("PAUSE", new Vector2(centerX, TOP), Color.White);
@@ -216,7 +235,7 @@ namespace TF.EX.Domain.CustomComponent
 
         private static string[] CurrentOptions()
         {
-            return IsRankedPlayer() ? [RESUME_LABEL, GetNoContestLabel(), FORFEIT_LABEL] : Options;
+            return IsRankedPlayer() ? [RESUME_LABEL, GetNoContestLabel(), FORFEIT_LABEL] : Context.HostUi.PauseOptions?.Invoke() ?? Options;
         }
 
         private static string GetNoContestLabel()

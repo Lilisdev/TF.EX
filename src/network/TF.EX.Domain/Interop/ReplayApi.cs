@@ -13,6 +13,12 @@ namespace TF.EX.Domain.Interop
             _current = null;
         }
 
-        public static ITfReplayApi Current => _current ??= _resolver?.Invoke();
+        public static ITfReplayApi Current => _current ??= _resolver?.Invoke() ?? (_resolver != null ? Missing : null);
+
+        /// <summary>TF.Replay is optional (Hyperfold ships without it): a stand-in that does nothing.</summary>
+        static readonly ITfReplayApi Missing = new NoReplayApi();
+
+        /// <summary>True when TF.Replay is loaded (replays can be recorded and played).</summary>
+        public static bool Installed => Current != null && Current is not NoReplayApi;
     }
 }

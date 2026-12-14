@@ -1,0 +1,16 @@
+{
+  "Tfn": {
+    "v": 1,
+    "type": "AgreementRefuse",
+    "match_index": 3,
+    "epoch": 0,
+    "seq": 2,
+    "payload": {
+      "hash": "sha256:a1d95948297029a1f53f5683345f5143cde9e7db2b1699e4e1e04908fb422d4d",
+      "reason": "DLL_MISMATCH",
+      "parts": [
+        "dlls"
+      ]
+    }
+  }
+}

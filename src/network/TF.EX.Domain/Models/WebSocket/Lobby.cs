@@ -32,6 +32,10 @@ namespace TF.EX.Domain.Models.WebSocket
         public bool IsCheckingConnections { get; set; } = false;
         public bool IsReportEnabled { get; set; } = false;
         public bool IsSpectatorHosted { get; set; } = false;
+        /// <summary>Hyperfold servers: the host is on its lobby settings screen.</summary>
+        public bool HostEditing { get; set; } = false;
+        /// <summary>Hyperfold servers: seats the host closed.</summary>
+        public List<int> ClosedSeats { get; set; } = [];
         public ICollection<Player> MatchPlayers { get; set; } = [];
         public List<RankedSeat> RankedSeats { get; set; } = [];
 

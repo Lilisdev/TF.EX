@@ -5,6 +5,7 @@
     <Project Path="src/network/TF.EX.Common/TF.EX.Common.csproj" />
     <Project Path="src/network/TF.EX.Core/TF.EX.Core.csproj" />
     <Project Path="src/network/TF.EX.Domain/TF.EX.Domain.csproj" />
+    <Project Path="src/network/TF.EX.Net/TF.EX.Net.csproj" />
     <Project Path="src/network/TF.EX.Patchs/TF.EX.Patchs.csproj" />
   </Folder>
   <Folder Name="/src/state/">
@@ -22,5 +23,13 @@
     <Project Path="src/replay/TF.Replay.Domain/TF.Replay.Domain.csproj" />
     <Project Path="src/replay/TF.Replay.Patchs/TF.Replay.Patchs.csproj" />
     <Project Path="src/replay/TF.Replay.Core/TF.Replay.Core.csproj" />
+  </Folder>
+  <Folder Name="/tfnet/">
+    <Project Path="tfnet/src/TF.Net/TF.Net.csproj" />
+    <Project Path="tfnet/tests/TF.Net.Tests/TF.Net.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TF.EX.Protocol.Tests/TF.EX.Protocol.Tests.csproj" />
+    <Project Path="tests/TF.EX.Net.Tests/TF.EX.Net.Tests.csproj" />
   </Folder>
 </Solution>
