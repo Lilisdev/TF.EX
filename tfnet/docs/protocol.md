@@ -161,7 +161,7 @@ the BCL; `tests/TF.Net.Tests` checks both.
 `protocol/examples/manifest.json` is the index (88 examples: 41 client, 32 server, 7 signaling, 8 relay).
 
 ```sh
-python3 -I protocol/conformance/validate_examples.py protocol      # schemas (jsonschema ≥ 4.18)
+python3 -I protocol/conformance/validate_examples.py tfnet/protocol      # schemas (jsonschema ≥ 4.18)
 dotnet build tests/TF.Net.Tests -c Release
-dotnet tests/TF.Net.Tests/bin/Release/net10.0/TF.Net.Tests.dll protocol .
+dotnet tests/TF.Net.Tests/bin/Release/net10.0/TF.Net.Tests.dll tfnet/protocol tfnet
 ```

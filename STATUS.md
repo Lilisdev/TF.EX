@@ -115,6 +115,10 @@ Decisions (safest defaults, no question asked):
   12 examples, 0 failures each, 88 together; the manifest/disk consistency check still covers every
   example, and an example with no protocol makes the runner refuse.
 - [todo] the same filter in `TF.Net.Tests` (the C# side still validates the whole manifest).
+- [done] naming rule relaxed where the user's rule requires it: the docs may name the reference
+  implementation (it is the authority on the fixed values), code/projects/vectors still may not. Tests
+  124/0 with the root at `tfnet` (in this fork TF.Net lives under `tfnet/`, so the old `… dll protocol .`
+  scanned the whole repository and flagged the adapter's own directory).
 - [todo] `TF.States`: the state schema file (`TF.State/0` field list) and a LightDigest vector over a real
   `GameState` — blocked on reading TF.State, not on the documentation.
 - [todo] `TF.Netplay.UI` as its own project, uncoupled: reads protocol state, asks for protocol actions,

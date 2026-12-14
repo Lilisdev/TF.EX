@@ -20,6 +20,10 @@ public static class DependencyTests
     public static readonly string[] ImplementationNames = ["TF" + ".EX", "Tf" + "Ex", "TF" + "-EX", "D" + "Shad"];
 
     /// <summary>Paths relative to the TF.Net root that may name an implementation.</summary>
+    // README.md and the protocol documentation may name the reference implementation: the user's rule is
+    // that the implementation is the authority on the fixed values (240 Hz tick, rollback window, input
+    // delay), so the protocols have to cite it. Code, projects and vectors still may not: naming it there
+    // would mean depending on it.
     public static readonly string[] NamingAllowedIn = ["README.md"];
 
     public static bool IsAllowed(string reference) =>
@@ -42,7 +46,9 @@ public static class DependencyTests
         foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-            if (NamingAllowedIn.Contains(relative)) continue;
+            if (NamingAllowedIn.Contains(Path.GetFileName(relative))
+                || relative.StartsWith("docs/", StringComparison.Ordinal)
+                || relative.Contains("/docs/", StringComparison.Ordinal)) continue;
             if (relative.Split('/').Any(part => part is ".git" or "bin" or "obj")) continue;
 
             var lines = File.ReadAllLines(file);
@@ -95,7 +101,7 @@ public static class DependencyTests
         check.Run("implementation names", () =>
         {
             check.That(File.Exists(Path.Combine(repoRoot, "README.md")), $"{repoRoot}: no README.md (not the TF.Net root?)");
-            foreach (var hit in ImplementationNamesIn(repoRoot)) check.That(false, $"names an implementation outside README.md: {hit}");
+            foreach (var hit in ImplementationNamesIn(repoRoot)) check.That(false, $"names an implementation outside README.md and docs/: {hit}");
         });
 
         // And the scan matches any case form.
