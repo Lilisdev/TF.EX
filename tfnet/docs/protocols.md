@@ -66,9 +66,17 @@ rule gained. The mapping to the three protocols is:
 | `signaling/` | Matchmaking |
 | `relay/` | Game |
 
-What is still missing, and is the next step rather than a move: a per-protocol **filter** in the
-conformance runner (`--protocol matchmaking|lobby|game`) so each protocol's checks can be run and
-reported on their own, over the same vectors.
+Each protocol can be checked on its own over those same vectors:
+
+```sh
+python3 -I protocol/conformance/validate_examples.py protocol --protocol matchmaking   # 36 examples
+python3 -I protocol/conformance/validate_examples.py protocol --protocol lobby         # 40 examples
+python3 -I protocol/conformance/validate_examples.py protocol --protocol game          # 12 examples
+```
+
+The filter narrows what is validated, never what must exist: the manifest/disk consistency check still
+covers every example, so a filter cannot hide a missing or an unlisted file. Every example must have a
+protocol, and the runner refuses to run if one has none.
 
 ## Mapping, for the split
 
