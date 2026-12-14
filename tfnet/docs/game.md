@@ -225,3 +225,18 @@ extension therefore must not play together while flags are set. There is no capa
 would detect this.
 
 ---
+
+### The checksum a match report carries (v0, fixed by the implementation)
+
+What the `MatchEnded` report carries as `Checksum` is **SHA-256 over the MessagePack bytes of the state
+captured at the end of the match, as upper-case hex** — `src/network/TF.EX.Domain/Services/MatchmakingService.cs`
+`LastStateChecksum()` (v0.31.0) over `ExFlags.LastCapturedState`. Two peers that disagree about this
+string disagree about the world, so:
+
+- the bytes hashed are the serialized state of `TF.State/0` (`tfnet/protocol/state/tf-state-0.json` lists
+  the fields, 103 classes and 868 keys), not a subset and not a re-encoding;
+- the case is fixed (upper-case hex), because the string is compared, not parsed;
+- the field list is generated and checkable, but **the vector is not yet**: a real captured state is
+  still missing, so a second implementation can reproduce the field list and the hashing rule but cannot
+  yet prove byte-for-byte agreement on a snapshot. Capturing one is a task, not a documentation gap:
+  run a match, dump `ExFlags.LastCapturedState` at its end, and ship the bytes with their SHA-256.

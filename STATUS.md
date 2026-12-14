@@ -125,7 +125,11 @@ Decisions (safest defaults, no question asked):
   `src/state/TF.State.Domain` by `tfnet/tools/state_fields.py` (103 classes, 868 keys), with a `--check`
   mode so the committed file cannot drift from the model. Three model shapes the parser had to handle:
   keyed public **fields** (PlayerCorpse), commented-out `[Key(7)]` lines, and classes sharing a file.
-- [todo] the LightDigest **vector**: it must come from a real `GameState` captured in a match, not from a
-  hand-written file — that is the one part of the state still documented but not checkable.
+- [done] the checksum rule written down where a second implementation needs it (`docs/game.md`, Game):
+  SHA-256 over the MessagePack bytes of the state captured at the match's end, upper-case hex —
+  `MatchmakingService.LastStateChecksum()` over `ExFlags.LastCapturedState` (v0.31.0).
+- [todo] the **vector** for it, and the exact steps: run a match, dump `ExFlags.LastCapturedState` at the
+  end, ship the bytes with their SHA-256. Until then the field list and the rule are checkable, agreement
+  on a real snapshot is not.
 - [todo] `TF.Netplay.UI` as its own project, uncoupled: reads protocol state, asks for protocol actions,
   owns no rule.
