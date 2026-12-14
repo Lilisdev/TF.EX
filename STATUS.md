@@ -131,5 +131,7 @@ Decisions (safest defaults, no question asked):
 - [todo] the **vector** for it, and the exact steps: run a match, dump `ExFlags.LastCapturedState` at the
   end, ship the bytes with their SHA-256. Until then the field list and the rule are checkable, agreement
   on a real snapshot is not.
-- [todo] `TF.Netplay.UI` as its own project, uncoupled: reads protocol state, asks for protocol actions,
-  owns no rule.
+- [done] `TF.Netplay.UI` as its own project, uncoupled (user 14/12): `INetplayView` gives a screen what
+  the protocols said (phase, lines, allowed actions, status) and `INetplayCommands` asks for a protocol
+  action by name; no message shape, no timing, no right lives there. The dependency test asserts the
+  project references `TF.Net` and nothing else, and carries no PackageReference. Builds; suite 214/0.

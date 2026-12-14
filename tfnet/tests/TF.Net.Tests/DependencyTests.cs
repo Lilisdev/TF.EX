@@ -104,6 +104,19 @@ public static class DependencyTests
             foreach (var hit in ImplementationNamesIn(repoRoot)) check.That(false, $"names an implementation outside README.md and docs/: {hit}");
         });
 
+        // TF.Netplay.UI may reference the protocol records and nothing else (user 14/12: the screens are
+        // uncoupled from the protocols — no transport, no game type, no serializer reached through them).
+        check.Run("netplay ui references", () =>
+        {
+            var csproj = Path.Combine(repoRoot, "src", "TF.Netplay.UI", "TF.Netplay.UI.csproj");
+            if (!File.Exists(csproj)) return; // the project is optional in a bare TF.Net checkout
+            var xml = File.ReadAllText(csproj);
+            var refs = System.Text.RegularExpressions.Regex.Matches(xml, "ProjectReference\\s+Include=\"([^\"]+)\"")
+                .Select(m => m.Groups[1].Value.Replace('\\', '/')).ToArray();
+            check.That(refs.Length == 1 && refs[0].EndsWith("TF.Net/TF.Net.csproj"), $"TF.Netplay.UI references: {string.Join(", ", refs)}");
+            check.That(!xml.Contains("PackageReference"), "TF.Netplay.UI carries a PackageReference");
+        });
+
         // And the scan matches any case form.
         foreach (var sample in new[] { ImplementationNames[0].ToLowerInvariant(), ImplementationNames[1].ToUpperInvariant() })
         {

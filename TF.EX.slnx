@@ -26,6 +26,7 @@
   </Folder>
   <Folder Name="/tfnet/">
     <Project Path="tfnet/src/TF.Net/TF.Net.csproj" />
+    <Project Path="tfnet/src/TF.Netplay.UI/TF.Netplay.UI.csproj" />
     <Project Path="tfnet/tests/TF.Net.Tests/TF.Net.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/">

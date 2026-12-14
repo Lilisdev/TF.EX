@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- TF.Netplay.UI: what a netplay screen may READ from the protocols and ASK them for (user 14/12:
+	     "TF.Netplay.UI (not menus) is uncoupled from TF.Netplay.Protocols"). No rule lives here: no
+	     message shape, no timing, no decision about who may do what — those are the protocol documents'
+	     business (docs/protocols.md). A screen that draws differently must still interoperate. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<RootNamespace>TF.Netplay.UI</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- The protocol records, so a screen can show what the protocol said. Nothing else. -->
+		<ProjectReference Include="../TF.Net/TF.Net.csproj" />
+	</ItemGroup>
+
+</Project>
