@@ -67,7 +67,7 @@ namespace TF.EX.Patchs.Entity.HUD
 
                 if (level != null && !matchmakingService.GetOwnLobby().IsEmpty)
                 {
-                    Domain.CustomComponent.MatchEndChoices.Create(level);
+                    UI.CustomComponent.MatchEndChoices.Create(level);
                 }
             }
         }

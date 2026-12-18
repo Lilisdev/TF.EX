@@ -60,7 +60,7 @@ namespace TF.EX
                     inputService.DisableAllControllers();
                 },
                 () => inputService.EnsureFakeControllers(),
-                message => TF.EX.Domain.CustomComponent.Notification.CreateOrDefer(TowerFall.TFGame.Instance.Scene, message),
+                message => TF.EX.UI.CustomComponent.Notification.CreateOrDefer(TowerFall.TFGame.Instance.Scene, message),
                 (replayFileName, currentSong) => replayService.LoadAndStart(replayFileName, currentSong).GetAwaiter().GetResult());
         }
 
@@ -155,7 +155,7 @@ namespace TF.EX
                 content.Root.GetRelativePath("imgs/netplay.png")
             );
 
-            TF.EX.Domain.CustomComponent.MenuIcons.ConfigureOnline(() => InternetIcon.Subtexture);
+            TF.EX.UI.CustomComponent.MenuIcons.ConfigureOnline(() => InternetIcon.Subtexture);
 
             _tutorialSlides =
             [
@@ -175,6 +175,7 @@ namespace TF.EX
             commands.Register(context);
 
             TF.EX.Domain.ServiceCollections.RegisterServices(context, content.Metadata, logger);
+            TF.EX.UI.UiHooks.Install();
             TF.EX.Domain.ServiceCollections.Build();
 
             var mods = new TF.EX.Core.Api.ModCollections(context, logger);

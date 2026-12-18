@@ -1,3 +1,4 @@
+using TF.EX.UI;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -5,7 +6,7 @@ using MonoMod.Utils;
 using TF.EX.Common.Extensions;
 using TF.EX.Common.Interop;
 using TF.EX.Domain;
-using TF.EX.Domain.CustomComponent;
+using TF.EX.UI.CustomComponent;
 using TF.EX.Domain.Extensions;
 using TF.EX.Domain.Interop;
 using TF.EX.Domain.Models;
@@ -74,8 +75,12 @@ namespace TF.EX.Patchs.Scene
         private static LobbyPanel lobbyPanel = null;
         private static Monocle.Entity spectateEntityButton = null;
         private static Monocle.Entity createEntityButton = null;
-        private static Monocle.Entity copyCodeGuideEntity = null;
-        internal static bool IsCopyCodeGuideVisible => copyCodeGuideEntity != null;
+        private static Monocle.Entity copyCodeGuideEntity
+        {
+            get => _copyCodeGuideEntity;
+            set { _copyCodeGuideEntity = value; InputDelayAdvisor.CopyCodeGuideVisible = value != null; }
+        }
+        private static Monocle.Entity _copyCodeGuideEntity;
         private static Monocle.Entity editLobbyGuideEntity = null;
 
         private static LobbyVersusModeButton lobbyVersusModeButton = null;

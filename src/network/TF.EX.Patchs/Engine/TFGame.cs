@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using TF.EX.UI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Xna.Framework;
 using Monocle;
@@ -9,7 +10,7 @@ using TF.EX.Common;
 using TF.EX.Common.Extensions;
 using TF.EX.Domain;
 using TF.EX.Domain.Context;
-using TF.EX.Domain.CustomComponent;
+using TF.EX.UI.CustomComponent;
 using TF.EX.Domain.Extensions;
 using TF.EX.Domain.Externals;
 using TF.EX.Domain.Interop;
@@ -99,7 +100,7 @@ namespace TF.EX.Patchs.Engine
 
                 StateApi.Current.ResetRngOverride();
                 SpectatorInputDisplay.Stop();
-                Domain.CustomComponent.LightPauseMenu.ForceClose();
+                UI.CustomComponent.LightPauseMenu.ForceClose();
 
                 if (!ScenarioSweeper.IsRunning)
                 {
@@ -756,7 +757,7 @@ namespace TF.EX.Patchs.Engine
                     && !netplayManager.IsTestMode()
                     && VersusMatchResultsInputGate.ShouldFeedNeutralInput(level);
 
-                var isNeutralInput = Domain.CustomComponent.LightPauseMenu.IsOpen || shouldFeedNeutralInput;
+                var isNeutralInput = UI.CustomComponent.LightPauseMenu.IsOpen || shouldFeedNeutralInput;
 
                 var playerInput = isNeutralInput
                     ? new Domain.Models.Input()

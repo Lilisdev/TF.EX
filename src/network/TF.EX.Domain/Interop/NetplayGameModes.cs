@@ -9,6 +9,9 @@ namespace TF.EX.Domain.Interop
 {
     public class NetplayGameMode
     {
+        /// <summary>Fewest players for a team mode (the lobby's mode button shows it too).</summary>
+        public const int TeamModeMinPlayers = 3;
+
         public string Id { get; init; }
         public string Name { get; init; }
         public string ModName { get; init; }
@@ -49,7 +52,7 @@ namespace TF.EX.Domain.Interop
             Id = id,
             Name = VersusModeButton.GetModeName(mode),
             IsTeamMode = mode == Modes.TeamDeathmatch,
-            MinimumPlayers = mode == Modes.TeamDeathmatch ? CustomComponent.LobbyVersusModeButton.TEAM_MODE_MIN_PLAYERS : 2,
+            MinimumPlayers = mode == Modes.TeamDeathmatch ? NetplayGameMode.TeamModeMinPlayers : 2,
             BaseMode = mode,
         };
 

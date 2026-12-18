@@ -1,7 +1,7 @@
 ﻿using HarmonyLib;
 using Microsoft.Xna.Framework;
 using TF.EX.Domain;
-using TF.EX.Domain.CustomComponent;
+using TF.EX.UI.CustomComponent;
 using TF.EX.Domain.Extensions;
 using TowerFall;
 

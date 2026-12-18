@@ -1,5 +1,5 @@
 using HarmonyLib;
-using TF.EX.Domain.CustomComponent;
+using TF.EX.UI.CustomComponent;
 using TowerFall;
 
 namespace TF.EX.Patchs

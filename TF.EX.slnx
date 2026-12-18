@@ -6,6 +6,7 @@
     <Project Path="src/network/TF.EX.Core/TF.EX.Core.csproj" />
     <Project Path="src/network/TF.EX.Domain/TF.EX.Domain.csproj" />
     <Project Path="src/network/TF.EX.Patchs/TF.EX.Patchs.csproj" />
+    <Project Path="src/network/TF.EX.UI/TF.EX.UI.csproj" />
   </Folder>
   <Folder Name="/src/state/">
     <Project Path="src/state/TF.State.Domain/TF.State.Domain.csproj" />
