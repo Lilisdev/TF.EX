@@ -279,6 +279,12 @@ namespace TF.EX.Domain.CustomComponent
 
         private void RenderBubble()
         {
+            if (Context.HostUi.DrawNotification != null)
+            {
+                Context.HostUi.DrawNotification(description, Position);
+                return;
+            }
+
             Draw.Texture(TFGame.MenuAtlas["variants/bubbleEdge"], Position, Color.White, Vector2.Zero, Vector2.One);
             for (int index = 1; index < length - 1; ++index)
             {

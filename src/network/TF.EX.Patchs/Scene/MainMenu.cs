@@ -231,6 +231,12 @@ namespace TF.EX.Patchs.Scene
                 return;
             }
 
+            // A host with its own netplay UI shows neither EX's first-run tutorial nor its changelog.
+            if (Domain.Context.HostUi.OwnOverlays)
+            {
+                return;
+            }
+
             if (Tutorial.IsPending)
             {
                 value = Domain.Models.MenuState.Tutorial.ToTFModel();
@@ -404,14 +410,15 @@ namespace TF.EX.Patchs.Scene
                 RenderWaitingForHost(matchmakingService);
                 RenderCheckingConnections(matchmakingService);
                 RenderQuickPlayStarting(matchmakingService);
-                InputDelayAdvisor.Render();
+                if (!Domain.Context.HostUi.OwnOverlays) InputDelayAdvisor.Render();
             }
-            else if (__instance.State.ToDomainModel() == Domain.Models.MenuState.SeriesLobby)
+            else if (__instance.State.ToDomainModel() == Domain.Models.MenuState.SeriesLobby && !Domain.Context.HostUi.OwnOverlays)
             {
                 InputDelayAdvisor.Render();
             }
 
-            if (__instance.State.ToDomainModel() is Domain.Models.MenuState.QuickPlaySearch or Domain.Models.MenuState.RankedSearch)
+            if (__instance.State.ToDomainModel() is Domain.Models.MenuState.QuickPlaySearch or Domain.Models.MenuState.RankedSearch
+                && !Domain.Context.HostUi.OwnOverlays)
             {
                 RenderSearchingCounts(ServiceCollections.ResolveMatchmakingService());
             }
@@ -446,7 +453,7 @@ namespace TF.EX.Patchs.Scene
         [HarmonyPatch("CallStateFunc")]
         public static void MainMenu_CallStateFunc_Postfix(MainMenu __instance, string name, MainMenu.MenuState state)
         {
-            if (state == MainMenu.MenuState.Rollcall)
+            if (state == MainMenu.MenuState.Rollcall && !Domain.Context.HostUi.OwnOverlays)
             {
                 HandleCopyCodeGuide(__instance, name);
                 HandleEditLobbyGuide(__instance, name);
@@ -1145,8 +1152,11 @@ namespace TF.EX.Patchs.Scene
             }
 
             self.BackState = Domain.Models.MenuState.NetplaySelect.ToTFModel();
-            self.AddLoader("SEARCHING FOR OPPONENTS...");
-            self.ButtonGuideB.SetDetails(MenuButtonGuide.ButtonModes.Back, "CANCEL");
+            if (!Domain.Context.HostUi.OwnOverlays)
+            {
+                self.AddLoader("SEARCHING FOR OPPONENTS...");
+                self.ButtonGuideB.SetDetails(MenuButtonGuide.ButtonModes.Back, "CANCEL");
+            }
 
             Task.Run(() => matchmakingService.EnterQuickPlay(
                 _ => { },
