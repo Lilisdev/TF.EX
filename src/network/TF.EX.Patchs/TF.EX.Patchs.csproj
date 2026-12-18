@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\TF.EX.Domain\TF.EX.Domain.csproj" />
+		<ProjectReference Include="..\TF.EX.UI\TF.EX.UI.csproj" />
 		<ProjectReference Include="..\TF.EX.Common\TF.EX.Common.csproj" />
 	</ItemGroup>
 

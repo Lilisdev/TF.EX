@@ -2,7 +2,7 @@
 using MonoMod.Utils;
 using TF.EX.Common.Extensions;
 using TF.EX.Domain;
-using TF.EX.Domain.CustomComponent;
+using TF.EX.UI.CustomComponent;
 using TF.EX.Domain.Extensions;
 using TF.EX.Domain.Interop;
 using TowerFall;

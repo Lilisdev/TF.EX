@@ -106,7 +106,7 @@ namespace TF.EX.Patchs.Scene
                 return;
             }
 
-            Domain.CustomComponent.Notification.FlushDeferred(__instance);
+            UI.CustomComponent.Notification.FlushDeferred(__instance);
             InstantReplayFootage.HoldResults(__instance);
 
             var netplayManager = ServiceCollections.ResolveNetplayManager();
@@ -173,7 +173,7 @@ namespace TF.EX.Patchs.Scene
             var lobby = matchMakingService.GetOwnLobby();
             if (lobby != null && (matchMakingService.IsLobbyReady() || !lobby.IsEmpty))
             {
-                Domain.CustomComponent.LightPauseMenu.HandleStartPress(__instance);
+                UI.CustomComponent.LightPauseMenu.HandleStartPress(__instance);
                 return false;
             }
 
@@ -189,7 +189,7 @@ namespace TF.EX.Patchs.Scene
                 return;
             }
 
-            Domain.CustomComponent.SpectatorSeriesTally.Create(level);
+            UI.CustomComponent.SpectatorSeriesTally.Create(level);
         }
 
         private static void HandleRankedNoContestBanner(Level level)
@@ -201,7 +201,7 @@ namespace TF.EX.Patchs.Scene
                 return;
             }
 
-            Domain.CustomComponent.RankedNoContestBanner.Create(level);
+            UI.CustomComponent.RankedNoContestBanner.Create(level);
         }
 
         private static void ClearWaitingNotificationOnceSynchronized(Level level, Domain.Ports.INetplayManager netplayManager)
@@ -213,7 +213,7 @@ namespace TF.EX.Patchs.Scene
 
             clearedWaitingFor = level;
 
-            Domain.CustomComponent.Notification.Clear(level, HUD_LAYER);
+            UI.CustomComponent.Notification.Clear(level, HUD_LAYER);
 
             if (level.Session.RoundIndex == 0)
             {

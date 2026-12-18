@@ -61,6 +61,7 @@
 
   <ItemGroup>
 		<ProjectReference Include="..\TF.EX.Domain\TF.EX.Domain.csproj" />
+		<ProjectReference Include="..\TF.EX.UI\TF.EX.UI.csproj" />
 		<ProjectReference Include="..\TF.EX.Patchs\TF.EX.Patchs.csproj" />
 		<ProjectReference Include="..\TF.EX.API\TF.EX.API.csproj" />
   </ItemGroup>
