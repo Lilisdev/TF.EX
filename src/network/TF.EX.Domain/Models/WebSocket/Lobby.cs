@@ -36,6 +36,7 @@ namespace TF.EX.Domain.Models.WebSocket
         public bool HostEditing { get; set; } = false;
         /// <summary>Hyperfold servers: seats the host closed.</summary>
         public List<int> ClosedSeats { get; set; } = [];
+        public List<string> ServerBots { get; set; } = [];
         public ICollection<Player> MatchPlayers { get; set; } = [];
         public List<RankedSeat> RankedSeats { get; set; } = [];
 
