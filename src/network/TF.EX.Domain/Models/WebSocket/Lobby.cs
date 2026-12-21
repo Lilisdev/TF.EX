@@ -247,6 +247,10 @@ namespace TF.EX.Domain.Models.WebSocket
 
         public int LocalIndex { get; set; } = 0;
 
+        // Optional placement metadata supplied by Hyperfold matchmaking, not a display-name convention.
+        public bool ServerBot { get; set; }
+        public string BotKind { get; set; } = "";
+
         [IgnoreMember]
         public bool IsGuest => LocalIndex > 0;
 
@@ -273,6 +277,8 @@ namespace TF.EX.Domain.Models.WebSocket
                 Platform = Platform,
                 InputDelay = InputDelay,
                 LocalIndex = LocalIndex,
+                ServerBot = ServerBot,
+                BotKind = BotKind,
             };
         }
     }
