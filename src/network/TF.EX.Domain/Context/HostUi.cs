@@ -31,5 +31,9 @@ namespace TF.EX.Domain.Context
         /// which TowerFall reads as pressed only when it is exactly 1): every peer sees them on the
         /// same frame, so a host can pause the match or vote in step. 0: nothing.</summary>
         public static int InputFlags;
+
+        /// <summary>A skin message from another device (its peer id, the chunk) the host may take for its own use:
+        /// true, and EX does not read it. Called on the network thread. Null: EX reads all.</summary>
+        public static System.Func<string, TF.EX.Domain.Models.WebSocket.SkinChunk, bool> HostChunk;
     }
 }

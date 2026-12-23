@@ -706,7 +706,8 @@ namespace TF.EX.Domain.Services
                     var bytes = MessagePackSerializer.ConvertFromJson(message);
                     var chunkMsg = MessagePackSerializer.Deserialize<SkinChunkServerMessage>(bytes);
 
-                    if (chunkMsg?.SkinChunk != null && chunkMsg.SkinChunk.From != peerId)
+                    if (chunkMsg?.SkinChunk != null && chunkMsg.SkinChunk.From != peerId
+                        && HostUi.HostChunk?.Invoke(chunkMsg.SkinChunk.From, chunkMsg.SkinChunk.Chunk) != true)
                     {
                         _skinStreamService.ReceiveChunk(chunkMsg.SkinChunk.From, chunkMsg.SkinChunk.Chunk);
                     }
