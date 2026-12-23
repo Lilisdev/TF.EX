@@ -32,6 +32,34 @@ namespace TF.EX.Domain.CustomComponent
         {
             base.Update();
 
+            if (Utils.CoopLobby.IsQuest(ownLobby))
+            {
+                ownLobby.MaxPlayers = Utils.CoopLobby.QUEST_PLAYERS;
+                DrawLeft = DrawRight = false;
+                return;
+            }
+
+            if (Utils.CoopLobby.IsDarkWorld(ownLobby))
+            {
+                var min = Utils.CoopLobby.MinPlayers(ownLobby);
+                if (base.Selected && MenuInput.Right && ownLobby.MaxPlayers < Utils.CoopLobby.DARK_WORLD_MAX_PLAYERS)
+                {
+                    Sounds.ui_move2.Play();
+                    ownLobby.MaxPlayers++;
+                    base.OnConfirm();
+                }
+                else if (base.Selected && MenuInput.Left && ownLobby.MaxPlayers > min)
+                {
+                    Sounds.ui_move2.Play();
+                    ownLobby.MaxPlayers--;
+                    base.OnConfirm();
+                }
+
+                DrawLeft = ownLobby.MaxPlayers > min;
+                DrawRight = ownLobby.MaxPlayers < Utils.CoopLobby.DARK_WORLD_MAX_PLAYERS;
+                return;
+            }
+
             if (ownLobby.IsSeriesLobby)
             {
                 UpdateSeriesShape();

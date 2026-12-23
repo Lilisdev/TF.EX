@@ -30,6 +30,7 @@ namespace TF.EX.Patchs.Scene
             Browser,
             OwnLobby,
             FixedLobby,
+            CoopBuilder,
         }
 
         private static Where Locate(MainMenu menu)
@@ -44,7 +45,17 @@ namespace TF.EX.Patchs.Scene
                     return Where.None;
                 }
 
+                if (Domain.Utils.CoopLobby.IsCoop(lobby))
+                {
+                    return Where.FixedLobby;
+                }
+
                 return CanMove(matchmakingService, lobby) ? Where.OwnLobby : Where.FixedLobby;
+            }
+
+            if (menu.State.ToDomainModel() == Domain.Models.MenuState.LobbyBuilder && Domain.Utils.CoopLobby.IsCoop(lobby))
+            {
+                return Where.CoopBuilder;
             }
 
             if (!lobby.IsEmpty)
@@ -86,7 +97,7 @@ namespace TF.EX.Patchs.Scene
             }
 
             var where = Locate(menu);
-            if (where is Where.None or Where.FixedLobby)
+            if (where is Where.None or Where.FixedLobby or Where.CoopBuilder)
             {
                 return;
             }
@@ -241,8 +252,8 @@ namespace TF.EX.Patchs.Scene
                 return;
             }
 
-            var canSwitch = NetplayServers.CanSwitch && where != Where.FixedLobby && !isSwitching;
-            var label = "SERVER: " + NetplayServers.CurrentName;
+            var canSwitch = NetplayServers.CanSwitch && where is not (Where.FixedLobby or Where.CoopBuilder) && !isSwitching;
+            var label = "SERVER: " + (where == Where.CoopBuilder ? NetplayServers.CoopServer().Name : NetplayServers.CurrentName);
             // In a lobby, below TF.EX's input delay slider (top right).
             var right = new Vector2(314f, menu.State == MainMenu.MenuState.Rollcall ? 30f : 8f);
 

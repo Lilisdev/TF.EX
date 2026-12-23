@@ -3,14 +3,21 @@ namespace TF.EX.Domain.Services
     public static class SteamIdentity
     {
         private static string _id;
+        private static bool _tried;
 
         // Reflection to find steam id when possible
         public static string TryGet()
         {
-            if (_id != null)
+            // One look only (Hyperfold's fork): in the browser there is no Steam id, and the
+            // lookup ran again on each matchmaking request, from a worker. Listing the loaded
+            // assemblies there while another thread loads one crashed the multithreaded runtime
+            // ("null function", "unaligned accesses" in mono_mem_manager_lock). Warm() makes the
+            // one look on the game thread at start.
+            if (_id != null || _tried)
             {
                 return _id;
             }
+            _tried = true;
 
             try
             {
@@ -31,5 +38,7 @@ namespace TF.EX.Domain.Services
 
             return _id;
         }
+
+        public static void Warm() => TryGet();
     }
 }

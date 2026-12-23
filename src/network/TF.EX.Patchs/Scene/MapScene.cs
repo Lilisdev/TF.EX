@@ -20,6 +20,12 @@ namespace TF.EX.Patchs.Scene
                 return;
             }
 
+            PrepareNetplaySession();
+        }
+
+        /// <summary>Before a netplay session starts (Versus map scene, or a Quest lobby's launch).</summary>
+        internal static void PrepareNetplaySession()
+        {
             NetplayOptions.Apply();
 
             var netplayManager = ServiceCollections.ResolveNetplayManager();
@@ -52,6 +58,12 @@ namespace TF.EX.Patchs.Scene
                 return;
             }
 
+            AfterNetplaySessionStart();
+        }
+
+        /// <summary>Right after a netplay session's StartGame.</summary>
+        internal static void AfterNetplaySessionStart()
+        {
             var inputService = ServiceCollections.ResolveInputService();
 
             StateApi.Current.ResetRng();

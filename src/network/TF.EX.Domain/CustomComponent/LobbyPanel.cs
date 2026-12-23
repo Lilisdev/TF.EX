@@ -113,6 +113,8 @@ namespace TF.EX.Domain.CustomComponent
         {
             RemoveComponents();
 
+            isQuest = Utils.CoopLobby.IsCoop(lobby);
+            shownLobby = lobby;
             UpdateMapIcon(lobby.GameData.MapId);
             UpdateMode(lobby.GameData.Mode);
             UpdateTitle(lobby.GameData.MapId);
@@ -170,9 +172,12 @@ namespace TF.EX.Domain.CustomComponent
             this.matchLength = (MatchSettings.MatchLengths)matchLength;
         }
 
+        private bool isQuest;
+        private Lobby shownLobby;
+
         private void UpdateMapIcon(int mapId)
         {
-            var imgs = mapId == -1 ? MapButton.InitRandomVersusGraphics() : VersusGraphics.GetVersusGraphics(mapId);
+            var imgs = isQuest ? Utils.CoopLobby.TowerGraphics(shownLobby, mapId) : mapId == -1 ? MapButton.InitRandomVersusGraphics() : VersusGraphics.GetVersusGraphics(mapId);
 
             if (block != null)
             {
@@ -197,7 +202,7 @@ namespace TF.EX.Domain.CustomComponent
 
         private void UpdateTitle(int mapId)
         {
-            var towerName = mapId == -1 ? "RANDOM" : TowerFall.GameData.VersusTowers[mapId].Theme.Name;
+            var towerName = isQuest ? Utils.CoopLobby.TowerName(shownLobby, mapId) : mapId == -1 ? "RANDOM" : TowerFall.GameData.VersusTowers[mapId].Theme.Name;
 
             _title = new OutlineText(TFGame.Font, towerName)
             {
@@ -226,6 +231,18 @@ namespace TF.EX.Domain.CustomComponent
                 case Modes.HeadHunters:
                     _mode = new OutlineText(TFGame.Font, "HEADHUNTERS");
                     _mode.Color = QuestDifficultySelect.HardcoreColor;
+                    _mode.OutlineColor = Color.Transparent;
+                    Add(_mode);
+                    break;
+                case Modes.DarkWorld:
+                    _mode = new OutlineText(TFGame.Font, "DARK WORLD (CO-OP)");
+                    _mode.Color = QuestDifficultySelect.HardcoreColor;
+                    _mode.OutlineColor = Color.Transparent;
+                    Add(_mode);
+                    break;
+                case Modes.Quest:
+                    _mode = new OutlineText(TFGame.Font, "QUEST (CO-OP)");
+                    _mode.Color = QuestDifficultySelect.NormalColor;
                     _mode.OutlineColor = Color.Transparent;
                     Add(_mode);
                     break;

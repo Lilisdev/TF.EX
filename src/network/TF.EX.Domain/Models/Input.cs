@@ -136,7 +136,7 @@ namespace TF.EX.Domain.Models
                 AimAxis = input.aim_axis.ToTFVector(),
                 AltShootCheck = input.alt_shoot_check.ToBool(),
                 AltShootPressed = input.alt_shoot_pressed.ToBool(),
-                ArrowsPressed = input.arrow_pressed.ToBool(),
+                ArrowsPressed = (input.arrow_pressed & 1) == 1, // bits 1-7: the host's flags (HostUi.InputFlags)
                 DodgeCheck = input.dodge_check.ToBool(),
                 DodgePressed = input.dodge_pressed.ToBool(),
                 JumpCheck = input.jump_check.ToBool(),

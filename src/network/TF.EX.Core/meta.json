@@ -2,12 +2,17 @@
   "name": "TF.EX",
   "version": "0.31.0",
   "author": "DShad",
-  "description": "A Netplay (Rollback netcode) mod for Towerfall, uses TF.State for snapshots and TF.Replay for recording",
+  "description": "A Netplay (Rollback netcode) mod for Towerfall, uses TF.State for snapshots and TF.Replay for recording when it is installed",
   "dll": "TF.EX.Core.dll",
   "priority": "Low",
   "dependencies": [
-    { "name": "FortRise", "version": "5.5.0-beta.4" },
-    { "name": "TF.State", "version": "0.31.0" },
-    { "name": "TF.Replay", "version": "0.31.0" }
+    {
+      "name": "FortRise",
+      "version": "5.5.0-beta.4"
+    },
+    {
+      "name": "TF.State",
+      "version": "0.31.0"
+    }
   ]
 }
