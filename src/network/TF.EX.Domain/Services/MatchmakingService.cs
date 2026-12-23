@@ -2224,6 +2224,7 @@ namespace TF.EX.Domain.Services
                 // Hyperfold servers (kept here: this copy is what the game reads).
                 HostEditing = lobby.HostEditing,
                 ClosedSeats = lobby.ClosedSeats ?? [],
+                ServerBots = lobby.ServerBots ?? [],
             };
         }
 
