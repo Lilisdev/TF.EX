@@ -168,6 +168,8 @@ namespace TF.EX.Domain.Services
 
             Task.Run(async () =>
             {
+                Console.WriteLine("[TF.EX] mm: listening");
+
                 try
                 {
                     while (!cancellationToken.IsCancellationRequested)
@@ -255,6 +257,7 @@ namespace TF.EX.Domain.Services
             try
             {
                 Task.Run(async () => await SendIdentity()).GetAwaiter().GetResult();
+                Console.WriteLine("[TF.EX] mm: identity sent");
             }
             catch (Exception e)
             {
@@ -1972,16 +1975,35 @@ namespace TF.EX.Domain.Services
 
             await Task.Yield();
 
-            return await Task.Run(() =>
+            Task<bool> connecting;
+
+            lock (_connectGate)
             {
-                if (_webSocket.State == WebSocketState.Closed || _webSocket.State == WebSocketState.Aborted)
+                // A second request while the socket opens waits for the same one: two at once left a socket nobody read.
+                if (_connecting == null || _connecting.IsCompleted || !ReferenceEquals(_connectingSocket, _webSocket))
                 {
-                    Close();
+                    if (_webSocket.State == WebSocketState.Closed || _webSocket.State == WebSocketState.Aborted)
+                    {
+                        Close();
+                    }
+
+                    _connectingSocket = _webSocket;
+                    _connecting = Task.Run(() => _webSocket.State == WebSocketState.Open || ConnectToServerAndListen());
+                }
+                else
+                {
+                    Console.WriteLine("[TF.EX] mm: already connecting, waiting for it");
                 }
 
-                return _webSocket.State == WebSocketState.Open || ConnectToServerAndListen();
-            });
+                connecting = _connecting;
+            }
+
+            return await connecting;
         }
+
+        private readonly object _connectGate = new();
+        private Task<bool> _connecting;
+        private MmSocket _connectingSocket;
 
         public void DisconnectFromServer()
         {
@@ -2155,6 +2177,7 @@ namespace TF.EX.Domain.Services
             }
 
             currentAction = action;
+            Console.WriteLine($"[TF.EX] mm: {action}");
 
             switch (action)
             {

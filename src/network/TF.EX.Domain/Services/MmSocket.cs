@@ -74,18 +74,21 @@ namespace TF.EX.Domain.Services
             Console.WriteLine($"[TF.EX] mm socket {id}: connecting (thread {Environment.CurrentManagedThreadId})");
             if (id < 0) { state = WebSocketState.Closed; throw new WebSocketException("ws_bridge: no memory"); }
             state = WebSocketState.Connecting;
-            var until = DateTime.UtcNow.AddSeconds(15);
+            var asked = DateTime.UtcNow;
+            var until = asked.AddSeconds(15);
             while (true)
             {
                 token.ThrowIfCancellationRequested();
                 int n = Next(out int kind);
                 if (n >= 0 || kind != 0)
                 {
-                    if (kind == 1) { state = WebSocketState.Open; Console.WriteLine($"[TF.EX] mm socket {id}: open"); return; }
+                    if (kind == 1) { state = WebSocketState.Open; Console.WriteLine($"[TF.EX] mm socket {id}: open after {(DateTime.UtcNow - asked).TotalMilliseconds:0} ms"); return; }
                     if (kind == 3 || kind == 4) { Drop(kind == 3 ? n : 1006); throw new WebSocketException("ws_bridge: connection failed"); }
                 }
                 if (DateTime.UtcNow > until) { Drop(1006); throw new WebSocketException("ws_bridge: connection timed out"); }
-                await Task.Delay(10, token);
+                // Not Task.Delay, as in ReceiveAsync: when its timer stops, the socket is open on the page and the game
+                // never knows (23/12: connected, no identity, no lobby). The caller gave this a worker thread.
+                Thread.Sleep(5);
             }
         }
 
