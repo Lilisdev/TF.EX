@@ -38,6 +38,9 @@ namespace TF.EX.Patchs.Engine
 
         private const double SLOW_RATIO = 1.1;
 
+        private static bool _waitedForInput;
+        private static int _lastTriedFrame = -1;
+
         private const double DELAYED_CATCHUP_RATIO = 1.25;
         private const double LIVE_CATCHUP_RATIO = 8.0;
         private const float MAX_NOTIFICATION_TEXT_WIDTH = 290f; //vanilla screen minus some margin
@@ -322,7 +325,8 @@ namespace TF.EX.Patchs.Engine
 
                 double fpsDelta = __instance.IsFixedTimeStep ? __instance.TargetElapsedTime.TotalSeconds : 1.0 / Domain.Models.Constants.VANILLA_FPS;
 
-                if (netplayManager.IsFramesAhead())
+                // In lockstep nobody runs ahead of the inputs: slowing down only loses time.
+                if (netplayManager.IsFramesAhead() && !Domain.Context.HostUi.NoForecast)
                 {
                     fpsDelta *= SLOW_RATIO;
                 }
@@ -358,7 +362,17 @@ namespace TF.EX.Patchs.Engine
                             }
                         }
 
+                        _waitedForInput = false;
                         var canAdvance = NetplayLogic(__instance.Scene as Level, netplayManager, inputService, replayService, syncTestUtilsService);
+
+                        if (_waitedForInput)
+                        {
+                            // The other's input is not there yet: this step is not spent, and at most two are caught up.
+                            // Losing one at each late packet halved the game's speed with a delay that covered the ping.
+                            Domain.Context.HostUi.InputWaits++;
+                            Accumulator = TimeSpan.FromSeconds(Math.Min(Accumulator.TotalSeconds + fpsDelta, 2 * fpsDelta));
+                            break;
+                        }
 
                         if (canAdvance)
                         {
@@ -755,9 +769,19 @@ namespace TF.EX.Patchs.Engine
                     return false;
                 }
 
-                inputService.ResetPolledInput();
+                // GGRS keeps the first input given for a frame: on a new try for the same one, what was pressed since
+                // stays for the next frame instead of being lost.
+                var triedFrame = GGRSFFI.netplay_current_frame();
+
+                if (!Domain.Context.HostUi.NoForecast || triedFrame != _lastTriedFrame)
+                {
+                    inputService.ResetPolledInput();
+                }
+
                 VersusMatchResultsInputGate.OnFrameAdvanced(level);
                 netplayManager.UpdateNetplayRequests();
+                _waitedForInput = Domain.Context.HostUi.NoForecast && !netplayManager.HaveRequestToHandle();
+                _lastTriedFrame = _waitedForInput ? triedFrame : -1;
             }
 
             if (!netplayManager.HaveRequestToHandle())

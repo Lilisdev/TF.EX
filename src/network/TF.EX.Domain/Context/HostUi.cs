@@ -35,5 +35,11 @@ namespace TF.EX.Domain.Context
         /// <summary>A skin message from another device (its peer id, the chunk) the host may take for its own use:
         /// true, and EX does not read it. Called on the network thread. Null: EX reads all.</summary>
         public static System.Func<string, TF.EX.Domain.Models.WebSocket.SkinChunk, bool> HostChunk;
+
+        /// <summary>The session forecasts nothing (lockstep): set by the host, which chooses the prediction window.</summary>
+        public static bool NoForecast;
+
+        /// <summary>Steps this device tried and could not take, another device's input not being there yet.</summary>
+        public static long InputWaits;
     }
 }
