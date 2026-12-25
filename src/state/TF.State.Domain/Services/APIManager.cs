@@ -26,7 +26,8 @@ namespace TF.State.Domain.Services
 
         public void LoadStates(Dictionary<string, string> state)
         {
-            foreach (var pair in stateEvents)
+            // The order of GetStates: a dictionary's own order may differ from one device to the other.
+            foreach (var pair in stateEvents.OrderBy(pair => pair.Key, StringComparer.Ordinal))
             {
                 if (state.TryGetValue(pair.Key, out var toLoad))
                 {
