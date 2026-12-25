@@ -408,7 +408,7 @@ namespace TF.EX.Patchs.PlayerInput
 
                     var dynRollcallElement = DynamicData.For(rollcallElement);
                     StateMachine rollcallState = dynRollcallElement.Get<StateMachine>("state");
-                    if (rollcallState.State == 0)
+                    if (rollcallState.State == 0 || Entity.MenuItem.RollCallElementPatch.IsChoosingColour(inputService.GetInputIndex(self)))
                     {
                         return actualInput;
                     }

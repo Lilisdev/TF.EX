@@ -45,7 +45,12 @@ namespace TF.EX.Patchs.Scene
 
             archerService.CompactSeatsToHandles();
             archerService.ApplyToGame();
-            matchmakingService.ApplyTeamsToMatchSettings();
+            matchmakingService.ApplyTeamsToMatchSettings(inMatch: true);
+
+            if (lobby.IsTeamMode)
+            {
+                Console.WriteLine("[TF.EX] teams: match " + string.Join(", ", lobby.SessionPlayers.OrderBy(player => player.Seat).Select((player, archer) => $"P{player.Seat + 1} {MainMenu.VersusMatchSettings.Teams[archer]}")));
+            }
         }
 
         [HarmonyPostfix]

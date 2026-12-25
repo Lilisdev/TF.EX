@@ -310,7 +310,7 @@ namespace TF.EX.Patchs.PlayerInput
                     });
 
                     var rollcallState = Traverse.Create(rollcallElement).Field("state").GetValue<StateMachine>();
-                    if (rollcallState.State == 0)
+                    if (rollcallState.State == 0 || Entity.MenuItem.RollCallElementPatch.IsChoosingColour(inputService.GetInputIndex(self)))
                     {
                         return actualInput;
                     }

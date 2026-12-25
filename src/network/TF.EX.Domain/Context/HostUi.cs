@@ -41,5 +41,8 @@ namespace TF.EX.Domain.Context
 
         /// <summary>Steps this device tried and could not take, another device's input not being there yet.</summary>
         public static long InputWaits;
+
+        /// <summary>The host's own panel has the controls: the arrows do not choose a team colour meanwhile.</summary>
+        public static System.Func<bool> HoldsRollcall;
     }
 }

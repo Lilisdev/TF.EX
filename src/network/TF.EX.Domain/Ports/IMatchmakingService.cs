@@ -87,7 +87,7 @@ namespace TF.EX.Domain.Ports
         void ReconcileRollcallIfPending();
         void RunOnGameThread(Action action);
         void DrainGameThreadActions();
-        void ApplyTeamsToMatchSettings();
+        void ApplyTeamsToMatchSettings(bool inMatch = false);
         void RestoreArchersFromLobbyIfNeeded();
         void NotifyCoopEnded();
         void NotifyMatchEnded(int winnerSeat, IList<int> scores, IList<SeatStats> stats, int? tower);

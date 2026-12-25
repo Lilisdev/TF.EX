@@ -1787,7 +1787,7 @@ namespace TF.EX.Domain.Services
             ReconcileRollcall(lobby, rollCalls);
         }
 
-        public void ApplyTeamsToMatchSettings()
+        public void ApplyTeamsToMatchSettings(bool inMatch = false)
         {
             var settings = MainMenu.VersusMatchSettings;
 
@@ -1796,9 +1796,12 @@ namespace TF.EX.Domain.Services
                 return;
             }
 
+            // In a match the archers are numbered without the empty seats (CompactSeatsToHandles).
+            var seated = ownLobby.SessionPlayers.OrderBy(entry => entry.Seat).ToList();
+
             for (int seat = 0; seat < 4; seat++)
             {
-                var player = ownLobby.SessionPlayers.FirstOrDefault(entry => entry.Seat == seat);
+                var player = inMatch ? seated.ElementAtOrDefault(seat) : seated.FirstOrDefault(entry => entry.Seat == seat);
 
                 settings.Teams[seat] = player == null ? Allegiance.Neutral : (Allegiance)player.Team;
             }

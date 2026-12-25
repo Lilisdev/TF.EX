@@ -14,6 +14,32 @@ namespace TF.EX.Patchs.Entity.MenuItem
     [HarmonyPatch(typeof(RollcallElement))]
     public class RollCallElementPatch
     {
+        /// <summary>TEAMS: the seats of this device whose colour is locked. The archer is locked first, then the arrows
+        /// choose the colour and CONFIRM locks it: only then is the player ready. Kept when the server unreadies everyone
+        /// (a bot added, a setting changed); BACK gives it up.</summary>
+        private static readonly HashSet<int> lockedColours = [];
+
+        private static bool IsBot(Domain.Models.WebSocket.Player player) => player.IsGuest && (player.Name == "BOT" || !string.IsNullOrEmpty(player.BotKind));
+
+        /// <summary>This seat of the own lobby chooses its colour: CONFIRM is its own press, not the leader's start.</summary>
+        public static bool IsChoosingColour(int seat)
+        {
+            var service = ServiceCollections.ResolveMatchmakingService();
+            return seat >= 0 && seat < TFGame.Players.Length && IsChoosingColour(service, service.GetOwnLobby(), seat);
+        }
+
+        private static bool IsChoosingColour(Domain.Ports.IMatchmakingService matchmakingService, Domain.Models.WebSocket.Lobby lobby, int seat)
+        {
+            if (!lobby.IsTeamMode || matchmakingService.IsSpectator() || !TFGame.Players[seat])
+            {
+                return false;
+            }
+
+            var player = GetLocalPlayerAt(matchmakingService, seat);
+
+            return player != null && !player.Ready && !IsBot(player);
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch("Render")]
         public static void RollcallElement_Render(RollcallElement __instance)
@@ -57,7 +83,9 @@ namespace TF.EX.Patchs.Entity.MenuItem
             }
 
             var team = (Allegiance)seated.Team;
-            var label = team == Allegiance.Blue ? "BLUE" : team == Allegiance.Red ? "RED" : "UP/DOWN";
+            var choosing = IsChoosingColour(matchmakingService, lobby, seat);
+            var label = team == Allegiance.Blue ? "BLUE" : team == Allegiance.Red ? "RED" : choosing ? "BLUE OR RED" : "";
+            if (choosing) label = $"< {label} >";
             var color = team == Allegiance.Blue ? Color.CornflowerBlue
                 : team == Allegiance.Red ? Color.IndianRed
                 : Color.Gray;
@@ -92,6 +120,7 @@ namespace TF.EX.Patchs.Entity.MenuItem
                         if (player != null)
                         {
                             player.Ready = false;
+                            lockedColours.Remove(playerIndex);
                             player.ArcherIndex = TFGame.Characters[playerIndex];
                             player.ArcherAltIndex = (int)TFGame.AltSelect[playerIndex];
                             player.CustomArcherId = ArcherDataExtensions.GetCustomArcherId(player.ArcherIndex, player.ArcherAltIndex);
@@ -183,9 +212,31 @@ namespace TF.EX.Patchs.Entity.MenuItem
                 return true;
             }
 
-            if (DynamicData.For(__instance).Get<TowerFall.PlayerInput>("input") != null)
+            var input = DynamicData.For(__instance).Get<TowerFall.PlayerInput>("input");
+
+            if (input != null)
             {
-                return true;
+                var service = ServiceCollections.ResolveMatchmakingService();
+                var seat = DynamicData.For(__instance).Get<int>("playerIndex");
+
+                // BACK is the game's own: the archer is unlocked.
+                if (input.MenuBack || !IsChoosingColour(service, service.GetOwnLobby(), seat))
+                {
+                    return true;
+                }
+
+                if (input.MenuConfirm)
+                {
+                    LockColour(__instance, service, seat);
+                }
+                else
+                {
+                    // Read as the game's own update does: a host may open its settings on START.
+                    _ = input.MenuStart;
+                }
+
+                __result = 1;
+                return false;
             }
 
             __result = 1;
@@ -254,7 +305,8 @@ namespace TF.EX.Patchs.Entity.MenuItem
 
                     if (player != null)
                     {
-                        player.Ready = true;
+                        player.Ready = !lobby.IsTeamMode || IsBot(player)
+                            || (player.Team != (int)Allegiance.Neutral && lockedColours.Contains(playerIndex));
                         player.ArcherIndex = TFGame.Characters[playerIndex];
                         player.ArcherAltIndex = (int)TFGame.AltSelect[playerIndex];
                         player.CustomArcherId = ArcherDataExtensions.GetCustomArcherId(player.ArcherIndex, player.ArcherAltIndex);
@@ -469,6 +521,13 @@ namespace TF.EX.Patchs.Entity.MenuItem
         {
             if (!lobby.IsTeamMode)
             {
+                lockedColours.Clear();
+                return;
+            }
+
+            if (Domain.Context.HostUi.HoldsRollcall?.Invoke() == true
+                || !IsChoosingColour(ServiceCollections.ResolveMatchmakingService(), lobby, playerIndex))
+            {
                 return;
             }
 
@@ -479,8 +538,8 @@ namespace TF.EX.Patchs.Entity.MenuItem
                 return;
             }
 
-            var chosen = input.MenuUp ? Allegiance.Blue
-                : input.MenuDown ? Allegiance.Red
+            var chosen = input.MenuLeft || input.MenuUp ? Allegiance.Blue
+                : input.MenuRight || input.MenuDown ? Allegiance.Red
                 : Allegiance.Neutral;
 
             if (chosen == Allegiance.Neutral)
@@ -489,7 +548,6 @@ namespace TF.EX.Patchs.Entity.MenuItem
             }
 
             var matchmakingService = ServiceCollections.ResolveMatchmakingService();
-            var inputService = ServiceCollections.ResolveInputService();
 
             var player = GetLocalPlayerAt(matchmakingService, playerIndex);
 
@@ -500,7 +558,29 @@ namespace TF.EX.Patchs.Entity.MenuItem
 
             player.Team = (int)chosen;
             Sounds.ui_move2.Play();
+            Publish(element, matchmakingService, player);
+        }
 
+        private static void LockColour(RollcallElement element, Domain.Ports.IMatchmakingService matchmakingService, int seat)
+        {
+            var player = GetLocalPlayerAt(matchmakingService, seat);
+
+            if (player.Team == (int)Allegiance.Neutral)
+            {
+                Sounds.ui_invalid.Play();
+                return;
+            }
+
+            lockedColours.Add(seat);
+            player.Ready = true;
+            Sounds.ui_click.Play();
+            Console.WriteLine($"[TF.EX] teams: seat {seat + 1} locks {(Allegiance)player.Team}");
+            Publish(element, matchmakingService, player);
+        }
+
+        private static void Publish(RollcallElement element, Domain.Ports.IMatchmakingService matchmakingService, Domain.Models.WebSocket.Player player)
+        {
+            var inputService = ServiceCollections.ResolveInputService();
             inputService.DisableAllControllers();
 
             matchmakingService.UpdatePlayer(player, () =>
